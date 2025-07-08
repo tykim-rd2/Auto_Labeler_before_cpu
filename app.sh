@@ -1,0 +1,1 @@
+docker run -d --gpus all -p 8000:8000 --name auto_labeling_service auto_labeling_app uvicorn src.main:app --host 0.0.0.0 --port 8000
