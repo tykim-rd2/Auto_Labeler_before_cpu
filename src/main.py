@@ -1,10 +1,22 @@
 from fastapi import FastAPI
 from contextlib import asynccontextmanager
-from src.api.v1.endpoints import sample, image
+from src.api.v2.endpoints import sample, inference
 from src.model_loader import load_model, unload_model
+from src.core.logging_config import setup_logging
+import os
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    # 로그 및 결과 디렉토리 생성
+    log_dir = "src/logs"
+    results_dir = "src/test_results"
+    if not os.path.exists(log_dir):
+        os.makedirs(log_dir)
+    if not os.path.exists(results_dir):
+        os.makedirs(results_dir)
+        
+    # 로깅 설정 적용
+    setup_logging()
     # Load the ML model
     load_model()
     yield
@@ -14,12 +26,12 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="AutoVision Labeler API",
     description="이미지 분할 자동화를 위한 API",
-    version="0.1.0",
+    version="0.02",
     lifespan=lifespan
 )
 
-app.include_router(sample.router, prefix="/api/v1", tags=["sample"])
-app.include_router(image.router, prefix="/api/v1", tags=["image"])
+app.include_router(sample.router, prefix="/api/v2", tags=["sample"])
+app.include_router(inference.router, prefix="/api/v2", tags=["inference"])
 
 @app.get("/")
 def read_root():

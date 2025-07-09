@@ -1,4 +1,4 @@
-# Auto Labeling API (v0.0.1)
+# Auto Labeling API (v0.02)
 
 이 프로젝트는 이미지 자동 라벨링을 위한 FastAPI 기반의 API 서버입니다. YOLO 모델을 사용하여 이미지 내 객체를 탐지하고, 경계 상자(bounding box)와 세그멘테이션 마스크(segmentation mask) 정보를 JSON 형식으로 반환합니다.
 
@@ -7,7 +7,9 @@
 - 이미지 URL을 통한 실시간 객체 탐지 및 세그멘테이션
 - 요청 시 특정 클래스에 대한 필터링 기능
 - 탐지 결과(클래스, 신뢰도, 경계 상자, 마스크 폴리곤) 반환
+- API v1 및 v2 버전 지원
 - Docker 및 Docker Compose를 이용한 간편한 배포 및 실행 환경
+- 성능 모니터링 및 로깅 시스템
 
 ## 기술 스택
 
@@ -24,15 +26,27 @@
 ├── docker-compose.yml
 ├── requirements.txt
 ├── .gitignore
+├── docs/                   # 문서 디렉토리
+├── tests/                  # 테스트 파일들
+├── UNPAVED_BASE_WEIGHT/    # 모델 가중치 및 결과 파일들
 ├── src
 │   ├── main.py             # FastAPI 앱 진입점
 │   ├── model_loader.py     # YOLO 모델 로딩 및 관리
-│   └── api
-│       └── v1
-│           ├── endpoints
-│           │   └── image.py  # 이미지 추론 API 엔드포인트
-│           └── schemas
-│               └── ...
+│   ├── core/
+│   │   └── logging_config.py  # 로깅 설정
+│   ├── api
+│   │   ├── v1
+│   │   │   ├── endpoints
+│   │   │   │   └── inference.py  # v1 이미지 추론 API
+│   │   │   └── schemas
+│   │   └── v2
+│   │       ├── endpoints
+│   │       │   ├── inference.py  # v2 이미지 추론 API
+│   │       │   └── sample.py     # 샘플 API
+│   │       └── schemas
+│   │           └── sample.py     # v2 스키마
+│   ├── logs/               # 로그 파일들
+│   └── test_results/       # 테스트 결과 이미지들
 └── ...
 ```
 
@@ -57,9 +71,11 @@
 
 ## API 엔드포인트
 
-### 이미지 추론
+### API v1
 
-- **POST** `/api/v1/image/inference`
+#### 이미지 추론
+
+- **POST** `/api/v1/inference`
 - **설명**: 전달된 이미지 URL에 대해 객체 탐지 추론을 수행하고 결과를 반환합니다.
 - **Request Body**:
     ```json
@@ -85,18 +101,61 @@
       "total_objects": 1,
       "model_info": {
         "classes": ["person", "bicycle", "car", ...],
-        "device": "cuda:0"
+        "device": "cpu"
       }
     }
     ```
 
+### API v2
+
+#### 이미지 추론
+
+- **POST** `/api/v2/inference`
+- **설명**: v2 버전의 이미지 추론 API (향상된 기능 포함)
+- **Request Body**: v1과 동일
+
+#### 샘플 API
+
+- **GET** `/api/v2/sample`
+- **설명**: API 동작을 확인하기 위한 샘플 엔드포인트
+
 ### 사용 예시 (cURL)
 
+#### API v1 사용 예시
 ```bash
-curl -X POST "http://localhost:8000/api/v1/image/inference" \
+curl -X POST "http://localhost:8000/api/v1/inference" \
 -H "Content-Type: application/json" \
 -d '{
   "imageUrl": "https://ultralytics.com/images/bus.jpg",
   "classes": ["person", "bus"]
 }'
 ```
+
+#### API v2 사용 예시
+```bash
+curl -X POST "http://localhost:8000/api/v2/inference" \
+-H "Content-Type: application/json" \
+-d '{
+  "imageUrl": "https://ultralytics.com/images/bus.jpg",
+  "classes": ["person", "bus"]
+}'
+```
+
+#### 샘플 API 테스트
+```bash
+curl -X GET "http://localhost:8000/api/v2/sample"
+```
+
+## 추가 정보
+
+### 모델 가중치
+- `UNPAVED_BASE_WEIGHT/` 디렉토리에 훈련된 모델 가중치와 성능 평가 결과가 포함되어 있습니다.
+- 모델 성능 지표, 혼동 행렬, PR 곡선 등의 시각화 결과를 확인할 수 있습니다.
+
+### 로깅
+- 애플리케이션 로그는 `src/logs/` 디렉토리에 저장됩니다.
+- 로그 파일은 Git에서 추적되지 않습니다 (`.gitignore`에 포함됨).
+
+### 테스트
+- `tests/` 디렉토리에 API 테스트 및 성능 검증 스크립트가 포함되어 있습니다.
+- `src/test_results/` 디렉토리에 테스트 실행 결과 이미지들이 저장됩니다.
