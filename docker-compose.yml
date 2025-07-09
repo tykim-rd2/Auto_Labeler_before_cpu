@@ -10,12 +10,13 @@ services:
     volumes:
       - ./src:/app/src
       - ./ultralytics:/app/ultralytics_source
+      - ./UNPAVED_BASE_WEIGHT:/app/UNPAVED_BASE_WEIGHT
     environment:
       - PYTHONPATH=/app
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              capabilities: [gpu]
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           capabilities: [cpu]
     command: uvicorn src.main:app --host 0.0.0.0 --port 8000 --reload

@@ -75,3 +75,8 @@ venv.bak/
 # ultralytics/ # 주석 처리하여 라이브러리 코드를 포함하도록 함
 ultralytics/ 
 data/
+
+# Log files
+*.log
+src/logs/
+logs/
