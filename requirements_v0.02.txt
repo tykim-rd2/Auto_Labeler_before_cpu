@@ -1,0 +1,29 @@
+# --- Core Framework ---
+# FastAPI와 웹서버 구동을 위한 기본 패키지
+fastapi==0.116.0
+uvicorn==0.35.0
+pydantic==2.11.7
+python-dotenv==1.1.1
+
+# --- Machine Learning & Image Processing (CPU-only) ---
+# PyTorch와 관련 라이브러리 (CPU 버전)
+# 중요: 아래 패키지들은 CPU 전용으로 설치해야 이미지 크기를 줄일 수 있습니다.
+# 예: pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cpu
+torch==2.7.1
+torchvision==0.22.1
+torchaudio==2.7.1
+
+# Ultralytics와 YOLO 모델 의존성
+ultralytics==8.3.162
+opencv-python-headless==4.12.0.88  # GUI 없는 서버 환경에 적합
+numpy
+PyYAML
+pandas
+tqdm
+scipy
+Pillow
+
+# --- Other Dependencies ---
+requests  # 이미지 다운로드용
+# OpenAI CLIP 모델 (Git에서 직접 설치)
+git+https://github.com/openai/CLIP.git 
