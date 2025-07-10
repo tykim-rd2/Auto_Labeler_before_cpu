@@ -1,9 +1,7 @@
 services:
   # FastAPI 애플리케이션 서비스
   api:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    image: auto_labeling-api:cpu-latest
     ports:
       - "8000:8000"
     working_dir: /app
