@@ -70,9 +70,6 @@ venv.bak/
 
 # Data
 # data/datasets/  # 주석 처리하여 `data` 폴더 전체를 포함하도록 함
-
-# ultralytics library
-# ultralytics/ # 주석 처리하여 라이브러리 코드를 포함하도록 함
 data/
 
 # Log files
