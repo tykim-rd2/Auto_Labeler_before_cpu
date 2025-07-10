@@ -7,9 +7,11 @@ WORKDIR /app
 # 3. 필요한 시스템 패키지를 설치합니다.
 # - git: git+https repo (CLIP)를 설치하기 위해 필요
 # - libgl1-mesa-glx: OpenCV 의존성
+# - libglib2.0-0: OpenCV의 glib 의존성
 RUN apt-get update && apt-get install -y --no-install-recommends \
     git \
     libgl1-mesa-glx \
+    libglib2.0-0 \
     && rm -rf /var/lib/apt/lists/*
 
 # 4. requirements_v0.02.txt를 복사하고 CPU 버전에 맞는 의존성을 설치합니다.

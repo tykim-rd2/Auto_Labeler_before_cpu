@@ -1,0 +1,85 @@
+2025-07-10 00:22:04,612 [ERROR] [yoloe11l-pf-seg] [src.api.v2.endpoints.inference] - Inference error: HTTPConnectionPool(host='localhost', port=3000): Max retries exceeded with url: /api/proxy?url=https%3A%2F%2Fmtruk-main-bucket.s3.us-east-2.amazonaws.com%2Fdatasets%2Forchard_test_250530%2Fframe00832.jpg%3FX-Amz-Algorithm%3DAWS4-HMAC-SHA256%26X-Amz-Content-Sha256%3DUNSIGNED-PAYLOAD%26X-Amz-Credential%3DAKIA6JQ445PYBN7OLFWO%252F20250709%252Fus-east-2%252Fs3%252Faws4_request%26X-Amz-Date%3D20250709T064426Z%26X-Amz-Expires%3D87000%26X-Amz-Signature%3D0f91910dfa8e97e45079506856d802d55182b572d7902ffa7923bbce0cbaa8c6%26X-Amz-SignedHeaders%3Dhost%26x-amz-checksum-mode%3DENABLED%26x-id%3DGetObject (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x7aeb210f5c90>: Failed to establish a new connection: [Errno 111] Connection refused'))
+Traceback (most recent call last):
+  File "/opt/conda/lib/python3.11/site-packages/urllib3/connection.py", line 198, in _new_conn
+    sock = connection.create_connection(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/urllib3/util/connection.py", line 85, in create_connection
+    raise err
+  File "/opt/conda/lib/python3.11/site-packages/urllib3/util/connection.py", line 73, in create_connection
+    sock.connect(sa)
+ConnectionRefusedError: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/opt/conda/lib/python3.11/site-packages/urllib3/connectionpool.py", line 787, in urlopen
+    response = self._make_request(
+               ^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/urllib3/connectionpool.py", line 493, in _make_request
+    conn.request(
+  File "/opt/conda/lib/python3.11/site-packages/urllib3/connection.py", line 445, in request
+    self.endheaders()
+  File "/opt/conda/lib/python3.11/http/client.py", line 1298, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+  File "/opt/conda/lib/python3.11/http/client.py", line 1058, in _send_output
+    self.send(msg)
+  File "/opt/conda/lib/python3.11/http/client.py", line 996, in send
+    self.connect()
+  File "/opt/conda/lib/python3.11/site-packages/urllib3/connection.py", line 276, in connect
+    self.sock = self._new_conn()
+                ^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/urllib3/connection.py", line 213, in _new_conn
+    raise NewConnectionError(
+urllib3.exceptions.NewConnectionError: <urllib3.connection.HTTPConnection object at 0x7aeb210f5c90>: Failed to establish a new connection: [Errno 111] Connection refused
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/opt/conda/lib/python3.11/site-packages/requests/adapters.py", line 667, in send
+    resp = conn.urlopen(
+           ^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/urllib3/connectionpool.py", line 841, in urlopen
+    retries = retries.increment(
+              ^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/urllib3/util/retry.py", line 519, in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='localhost', port=3000): Max retries exceeded with url: /api/proxy?url=https%3A%2F%2Fmtruk-main-bucket.s3.us-east-2.amazonaws.com%2Fdatasets%2Forchard_test_250530%2Fframe00832.jpg%3FX-Amz-Algorithm%3DAWS4-HMAC-SHA256%26X-Amz-Content-Sha256%3DUNSIGNED-PAYLOAD%26X-Amz-Credential%3DAKIA6JQ445PYBN7OLFWO%252F20250709%252Fus-east-2%252Fs3%252Faws4_request%26X-Amz-Date%3D20250709T064426Z%26X-Amz-Expires%3D87000%26X-Amz-Signature%3D0f91910dfa8e97e45079506856d802d55182b572d7902ffa7923bbce0cbaa8c6%26X-Amz-SignedHeaders%3Dhost%26x-amz-checksum-mode%3DENABLED%26x-id%3DGetObject (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x7aeb210f5c90>: Failed to establish a new connection: [Errno 111] Connection refused'))
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/app/src/api/v2/endpoints/inference.py", line 108, in auto_labeling_inference
+    response = requests.get(str(request_data.imageUrl), verify=False, timeout=30)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/requests/api.py", line 73, in get
+    return request("get", url, params=params, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/requests/api.py", line 59, in request
+    return session.request(method=method, url=url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/requests/sessions.py", line 589, in request
+    resp = self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/requests/sessions.py", line 703, in send
+    r = adapter.send(request, **kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/conda/lib/python3.11/site-packages/requests/adapters.py", line 700, in send
+    raise ConnectionError(e, request=request)
+requests.exceptions.ConnectionError: HTTPConnectionPool(host='localhost', port=3000): Max retries exceeded with url: /api/proxy?url=https%3A%2F%2Fmtruk-main-bucket.s3.us-east-2.amazonaws.com%2Fdatasets%2Forchard_test_250530%2Fframe00832.jpg%3FX-Amz-Algorithm%3DAWS4-HMAC-SHA256%26X-Amz-Content-Sha256%3DUNSIGNED-PAYLOAD%26X-Amz-Credential%3DAKIA6JQ445PYBN7OLFWO%252F20250709%252Fus-east-2%252Fs3%252Faws4_request%26X-Amz-Date%3D20250709T064426Z%26X-Amz-Expires%3D87000%26X-Amz-Signature%3D0f91910dfa8e97e45079506856d802d55182b572d7902ffa7923bbce0cbaa8c6%26X-Amz-SignedHeaders%3Dhost%26x-amz-checksum-mode%3DENABLED%26x-id%3DGetObject (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x7aeb210f5c90>: Failed to establish a new connection: [Errno 111] Connection refused'))
+2025-07-10 00:56:02,002 [INFO] [yoloe11l-pf-seg] [src.api.v2.endpoints.inference] - Original image shape: (480, 640, 3)
+2025-07-10 01:10:25,538 [INFO] [yoloe11l-pf-seg] [src.api.v2.endpoints.inference] - Original image shape: (480, 640, 3)
+2025-07-10 01:10:25,697 [ERROR] [yoloe11l-pf-seg] [src.api.v2.endpoints.inference] - Inference error: float() argument must be a string or a real number, not 'list'
+Traceback (most recent call last):
+  File "/app/src/api/v2/endpoints/inference.py", line 244, in auto_labeling_inference
+    shapes_result = convert_inference_to_shapes(
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/src/api/v2/endpoints/inference.py", line 57, in convert_inference_to_shapes
+    x = float(mask_polygon[i])
+        ^^^^^^^^^^^^^^^^^^^^^^
+TypeError: float() argument must be a string or a real number, not 'list'
+2025-07-10 01:13:19,474 [INFO] [yoloe11l-pf-seg] [src.api.v2.endpoints.inference] - Original image shape: (480, 640, 3)
+2025-07-10 01:20:23,281 [INFO] [yoloe11l-pf-seg] [src.api.v2.endpoints.inference] - Original image shape: (480, 640, 3)
+2025-07-10 01:21:30,356 [INFO] [yoloe11l-pf-seg] [src.api.v2.endpoints.inference] - Original image shape: (480, 640, 3)
+2025-07-10 01:22:42,955 [INFO] [yoloe11l-pf-seg] [src.api.v2.endpoints.inference] - Original image shape: (480, 640, 3)
+2025-07-10 01:23:04,319 [INFO] [yoloe11l-pf-seg] [src.api.v2.endpoints.inference] - Original image shape: (480, 640, 3)
