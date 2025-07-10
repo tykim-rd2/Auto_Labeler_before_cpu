@@ -52,21 +52,42 @@ def convert_inference_to_shapes(
         
         # 좌표 포인트 변환
         points = []
-        for i in range(0, len(mask_polygon), 2):
-            if i + 1 < len(mask_polygon):
-                x = float(mask_polygon[i])
-                y = float(mask_polygon[i + 1])
-                
-                # 좌표 클리핑
-                x = max(0, min(x, image_width))
-                y = max(0, min(y, image_height))
-                
-                points.append({
-                    "x": x,
-                    "y": y,
-                    "isHighlighted": False,
-                    "isSelected": False
-                })
+        
+        # mask_polygon이 [[x, y], [x, y], ...] 형태인지 확인
+        if mask_polygon and isinstance(mask_polygon[0], list):
+            # 리스트 형태: [[x1, y1], [x2, y2], ...]
+            for point in mask_polygon:
+                if len(point) >= 2:
+                    x = float(point[0])
+                    y = float(point[1])
+                    
+                    # 좌표 클리핑
+                    x = max(0, min(x, image_width))
+                    y = max(0, min(y, image_height))
+                    
+                    points.append({
+                        "x": x,
+                        "y": y,
+                        "isHighlighted": False,
+                        "isSelected": False
+                    })
+        else:
+            # 기존 형태: [x1, y1, x2, y2, ...]
+            for i in range(0, len(mask_polygon), 2):
+                if i + 1 < len(mask_polygon):
+                    x = float(mask_polygon[i])
+                    y = float(mask_polygon[i + 1])
+                    
+                    # 좌표 클리핑
+                    x = max(0, min(x, image_width))
+                    y = max(0, min(y, image_height))
+                    
+                    points.append({
+                        "x": x,
+                        "y": y,
+                        "isHighlighted": False,
+                        "isSelected": False
+                    })
         
         # 유효한 폴리곤인지 확인 (최소 3개 포인트)
         if len(points) >= 3:
@@ -344,11 +365,22 @@ def convert_inference_to_shapes_optimized(
             
         # 평면 리스트를 좌표 튜플로 변환
         polygon_points = []
-        for i in range(0, len(mask_polygon), 2):
-            if i + 1 < len(mask_polygon):
-                x = float(mask_polygon[i])
-                y = float(mask_polygon[i + 1])
-                polygon_points.append((x, y))
+        
+        # mask_polygon이 [[x, y], [x, y], ...] 형태인지 확인
+        if mask_polygon and isinstance(mask_polygon[0], list):
+            # 리스트 형태: [[x1, y1], [x2, y2], ...]
+            for point in mask_polygon:
+                if len(point) >= 2:
+                    x = float(point[0])
+                    y = float(point[1])
+                    polygon_points.append((x, y))
+        else:
+            # 기존 형태: [x1, y1, x2, y2, ...]
+            for i in range(0, len(mask_polygon), 2):
+                if i + 1 < len(mask_polygon):
+                    x = float(mask_polygon[i])
+                    y = float(mask_polygon[i + 1])
+                    polygon_points.append((x, y))
         
         if len(polygon_points) < 3:
             continue
@@ -358,13 +390,16 @@ def convert_inference_to_shapes_optimized(
             polygon_points.append(polygon_points[0])
             
         # Douglas-Peucker 최적화 적용
-        simplified_points = douglas_peucker_simplify(polygon_points, config["epsilon"])
+        # simplified_points = douglas_peucker_simplify(polygon_points, config["epsilon"])
         
-        # 여전히 너무 많은 포인트가 있으면 추가 단순화
-        while len(simplified_points) > config["max_points"]:
-            config["epsilon"] *= 1.5
-            simplified_points = douglas_peucker_simplify(polygon_points, config["epsilon"])
+        # # 여전히 너무 많은 포인트가 있으면 추가 단순화
+        # while len(simplified_points) > config["max_points"]:
+        #     config["epsilon"] *= 1.5
+        #     simplified_points = douglas_peucker_simplify(polygon_points, config["epsilon"])
         
+        #not use douglas-peucker
+        simplified_points = polygon_points
+
         # 마지막 점이 첫 점과 같으면 제거 (폐곡선이므로)
         if len(simplified_points) > 1 and simplified_points[0] == simplified_points[-1]:
             simplified_points = simplified_points[:-1]
@@ -412,128 +447,3 @@ def convert_inference_to_shapes_optimized(
         "optimization_applied": True,
         "optimization_level": optimization_level
     }
-
-# 최적화된 shapes 엔드포인트
-@router.post("/image/inference/shapes/optimized")
-def auto_labeling_inference_shapes_optimized(request_data: LabelingRequest):
-    """Douglas-Peucker 최적화가 적용된 shapes format endpoint"""
-    start_time = time.time()
-
-    model = get_model()
-    if model is None:
-        raise HTTPException(status_code=500, detail="Model not loaded")
-
-    try:
-        # 모델 클래스 설정
-        model.set_classes(request_data.classes, model.get_text_pe(request_data.classes))
-        
-        request_time = time.time()
-        
-        # 이미지 다운로드
-        response = requests.get(str(request_data.imageUrl), verify=False, timeout=30)
-        response.raise_for_status()
-        
-        image_array = np.frombuffer(response.content, np.uint8)
-        img = cv2.imdecode(image_array, cv2.IMREAD_COLOR)
-        
-        if img is None or img.size == 0:
-            raise HTTPException(status_code=400, detail="Invalid image data")
-        
-        download_time = time.time()
-        
-        # 실제 이미지 크기 가져오기
-        actual_height, actual_width = img.shape[:2]
-        
-        # RGB 변환
-        img_rgb = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
-        
-        # YOLO 추론
-        results = model.predict(
-            img_rgb,
-            imgsz=640,
-            conf=0.25,  
-            iou=0.5,   
-            device="cpu",
-            verbose=True, 
-            save=False,
-            show_boxes=False,
-            show_labels=False
-        )
-        
-        inference_time = time.time()
-        
-        if not results or not hasattr(results[0], 'boxes') or results[0].boxes is None or len(results[0].boxes) == 0:
-            return convert_inference_to_shapes_optimized(
-                detections=[],
-                image_width=request_data.imageWidth or actual_width,
-                image_height=request_data.imageHeight or actual_height,
-                image_id=request_data.imageId or "image-0",
-                image_url=request_data.imageUrl
-            )
-
-        # 탐지 결과 처리
-        result = results[0]
-        detections = []
-        boxes = result.boxes
-        masks = getattr(result, 'masks', None)
-        names = model.names
-        
-        for i in range(len(boxes)):
-            box_coords = boxes.xyxy[i].cpu().numpy()
-            x1, y1, x2, y2 = map(int, box_coords)
-            
-            class_id = int(boxes.cls[i].cpu().numpy())
-            class_name = names[class_id]
-            confidence = float(boxes.conf[i].cpu().numpy())
-            
-            detection_data = {
-                "class_name": class_name,
-                "confidence": confidence,
-                "bbox": [x1, y1, x2, y2],
-                "mask_polygon": None
-            }
-            
-            # 마스크 처리
-            if masks is not None and hasattr(masks, 'xy') and i < len(masks.xy):
-                try:
-                    mask_points = masks.xy[i]
-                    if len(mask_points) > 0:
-                        contour = np.array(mask_points, dtype=np.int32).reshape((-1, 1, 2))
-                        detection_data["mask_polygon"] = contour.squeeze().tolist()
-                except Exception as mask_error:
-                    logger.error(f"Mask processing error: {mask_error}")
-            
-            detections.append(detection_data)
-        
-        optimization_start = time.time()
-        
-        # 최적화된 shapes format으로 변환
-        shapes_result = convert_inference_to_shapes_optimized(
-            detections=detections,
-            image_width=request_data.imageWidth or actual_width,
-            image_height=request_data.imageHeight or actual_height,
-            image_id=request_data.imageId or "image-0",
-            image_url=request_data.imageUrl,
-            optimization_level="medium"  # 기본값
-        )
-        
-        end_time = time.time()
-
-        # 성능 시간 측정
-        processing_times = {
-            "total_duration_ms": (end_time - start_time) * 1000,
-            "request_to_download_ms": (download_time - request_time) * 1000,
-            "inference_ms": (inference_time - download_time) * 1000,
-            "optimization_ms": (end_time - optimization_start) * 1000,
-            "post_processing_ms": (end_time - inference_time) * 1000
-        }
-        
-        # 처리 시간 정보 추가
-        shapes_result["processing_times"] = processing_times
-        shapes_result["total_detections"] = len(detections)
-        
-        return shapes_result
-        
-    except Exception as e:
-        logger.error(f"Optimized inference error: {e}", exc_info=True)
-        raise HTTPException(status_code=500, detail=f"Optimized inference failed: {str(e)}")
