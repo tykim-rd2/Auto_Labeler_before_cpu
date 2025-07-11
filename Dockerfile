@@ -22,11 +22,11 @@ RUN pip install --no-cache-dir -r requirements_v0.02.txt --extra-index-url https
 # 5. 소스 코드와 모델 가중치를 복사합니다.
 COPY src /app/src
 COPY yoloe /app/yoloe
-COPY ultralytics /app/ultralytics_source
 COPY UNPAVED_BASE_WEIGHT /app/UNPAVED_BASE_WEIGHT
+COPY UNPAVED_BASE_WEIGHT/yoloe11l-pf-seg.pt /app/yoloe11l-pf-seg.pt
 
-# 6. ultralytics를 개발 모드로 설치합니다.
-RUN pip install -e /app/ultralytics_source
+# 6. ultralytics를 PyPI에서 설치합니다.
+RUN pip install ultralytics
 ENV YOLO_CONFIG_DIR=/app/ultralytics_config
 
 # 7. FastAPI 서버를 실행합니다.

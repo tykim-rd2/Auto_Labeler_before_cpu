@@ -9,7 +9,7 @@ model_info = {"name": "default_model"}
 def load_model():
     """YOLO 모델 로딩 및 검증"""
     try:
-        model_path = "/app/yoloe11l-pf-seg.pt"
+        model_path = "/app/UNPAVED_BASE_WEIGHT/yoloe11l-pf-seg.pt"
         model = YOLOE(model_path)
         
         # 모델 검증

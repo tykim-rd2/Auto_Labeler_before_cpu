@@ -1,1 +1,1 @@
-docker run -d --name auto_labeling_cpu -p 8000:8000 auto_labeling-api:cpu-latest
+docker run -d --name auto_labeling_cpu -p 8000:8000 tykimdocker/auto_label_api:cpu-v0.01
