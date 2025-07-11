@@ -3,14 +3,13 @@ services:
   api:
     build:
       context: .
-      dockerfile: Dockerfile.cpu
+      dockerfile: Dockerfile
     image: auto_labeling-api:cpu-latest
     ports:
       - "8000:8000"
     working_dir: /app
     volumes:
       - ./src:/app/src
-      - ./ultralytics:/app/ultralytics_source
       - ./UNPAVED_BASE_WEIGHT:/app/UNPAVED_BASE_WEIGHT
     environment:
       - PYTHONPATH=/app
