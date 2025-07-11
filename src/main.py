@@ -4,9 +4,17 @@ from src.api.v2.endpoints import sample, inference
 from src.model_loader import load_model, unload_model
 from src.core.logging_config import setup_logging
 import os
+import asyncio
+import logging
+
+logger = logging.getLogger(__name__)
+
+# 추론 워커 태스크를 저장할 변수
+worker_task = None
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    global worker_task
     # 로그 및 결과 디렉토리 생성
     log_dir = "src/logs"
     results_dir = "src/test_results"
@@ -19,9 +27,30 @@ async def lifespan(app: FastAPI):
     setup_logging()
     # Load the ML model
     load_model()
+    
+    # 추론 워커 시작
+    logger.info("Starting inference worker...")
+    worker_task = asyncio.create_task(inference.inference_worker())
+    
     yield
+    
     # Clean up the ML model and release the resources
     unload_model()
+
+    # 추론 워커 종료
+    if worker_task:
+        logger.info("Shutting down inference worker...")
+        # 큐에 종료 신호 전송
+        await inference.inference_queue.put((None, None))
+        try:
+            # 워커가 완료될 때까지 최대 5초 대기
+            await asyncio.wait_for(worker_task, timeout=5.0)
+            logger.info("Inference worker shut down successfully.")
+        except asyncio.TimeoutError:
+            logger.warning("Inference worker did not shut down gracefully, cancelling.")
+            worker_task.cancel()
+        except Exception as e:
+            logger.error(f"Error during worker shutdown: {e}", exc_info=True)
 
 app = FastAPI(
     title="AutoVision Labeler API",
