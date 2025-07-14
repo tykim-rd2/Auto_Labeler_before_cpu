@@ -64,7 +64,6 @@ venv.bak/
 .cursor/
 
 # Model files
-*.pt
 *.pth
 *.onnx
 
@@ -74,5 +73,6 @@ data/
 
 # Log files
 *.log
+*.csv
 src/logs/
 logs/
