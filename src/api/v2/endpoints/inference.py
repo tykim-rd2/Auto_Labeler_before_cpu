@@ -363,7 +363,7 @@ def _perform_inference(request_data: LabelingRequest, model: Any) -> Dict[str, A
             log_data = {
                 'timestamp': datetime.now().isoformat(),
                 'output_format': request_data.outputFormat,
-                'total_segments': len(detections)
+                "total_segments": len(detections)
             }
             log_data.update(processing_times)
             writer.writerow(log_data)

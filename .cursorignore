@@ -1,43 +1,4 @@
-# Add directories or file patterns to ignore during indexing (e.g. foo/ or *.csv)
-
-# Python
-__pycache__/
-*.pyc
-*.pyo
-*.pyd
-
-# Virtualenv
-.venv/
-venv/
-ENV/
-env/
-
-# Build artifacts
-build/
-dist/
-*.egg-info/
-
-# Test artifacts
-.pytest_cache/
-.mypy_cache/
-htmlcov/
-.tox/
-
-# OS-specific
-.DS_Store
-
-# Logs
-*.log
-
-# image
-*.png
 *.jpg
-*.jpeg
-*.gif
-*.bmp
-*.tiff
-*.ico
-*.webp
-*.svg
-*.heic
+*.png
+
 

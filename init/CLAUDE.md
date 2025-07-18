@@ -1,0 +1,1 @@
+The core model will be a high-performance image segmentation model like HuggingFace's 'Segment Anything Model 2 (SAM2)'. SAM2's excellent zero-shot performance, which allows it to accurately segment specific objects with simple prompts like points, boxes, or text, makes it highly suitable for generating high-quality labels with minimal user input.
