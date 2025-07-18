@@ -76,3 +76,16 @@ data/
 *.csv
 src/logs/
 logs/
+
+# videos
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.webm
+*.wmv
+*.flv
+*.vob
+*.m4v
+*.m4p
+*.m4b
