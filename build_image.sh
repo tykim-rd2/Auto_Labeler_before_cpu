@@ -1,0 +1,1 @@
+docker build -t auto-labeler:v0.03 .

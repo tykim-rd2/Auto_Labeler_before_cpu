@@ -1,34 +1,67 @@
-# 1. 가볍고 안정적인 Python 이미지를 기반으로 합니다.
-FROM python:3.11-slim
+# 1. CUDA 지원을 위한 베이스 이미지 선택
+FROM pytorch/pytorch:2.1.0-cuda11.8-cudnn8-runtime
 
-# 2. 작업 디렉토리를 설정합니다.
+# 2. 작업 디렉토리 설정
 WORKDIR /app
 
-# 3. 필요한 시스템 패키지를 설치합니다.
-# - git: git+https repo (CLIP)를 설치하기 위해 필요
-# - libgl1-mesa-glx: OpenCV 의존성
-# - libglib2.0-0: OpenCV의 glib 의존성
+# 3. 시스템 패키지 설치
 RUN apt-get update && apt-get install -y --no-install-recommends \
     git \
     libgl1-mesa-glx \
     libglib2.0-0 \
+    build-essential \
+    python3-dev \
+    libgl1 \
+    libsm6 \
+    libxext6 \
+    libxrender-dev \
     && rm -rf /var/lib/apt/lists/*
 
-# 4. requirements_v0.02.txt를 복사하고 CPU 버전에 맞는 의존성을 설치합니다.
-COPY requirements_v0.02.txt .
-# PyTorch CPU 버전을 위해 --extra-index-url을 추가하고, 나머지 패키지는 PyPI에서 설치합니다.
-RUN pip install --no-cache-dir -r requirements_v0.02.txt --extra-index-url https://download.pytorch.org/whl/cpu
+# 4. 기본 Python 패키지 설치
+RUN pip install --no-cache-dir \
+    'numpy>=1.24.3' \
+    'pillow>=9.4.0' \
+    'matplotlib>=3.7.1'
 
-# 5. 소스 코드와 모델 가중치를 복사합니다.
+# 5. CV 관련 패키지 설치
+RUN pip install --no-cache-dir \
+    'opencv-python>=4.8.0.74' \
+    'einops>=0.7.0' \
+    'timm>=0.9.12'
+
+# 6. SAM2 의존성 패키지 설치
+RUN pip install --no-cache-dir \
+    'hydra-core>=1.3.2' \
+    'av>=10.0.0' \
+    'onnx>=1.15.0' \
+    'onnxruntime-gpu>=1.16.3'
+
+# 7. 소스 코드와 모델 가중치 복사
 COPY src /app/src
-COPY yoloe /app/yoloe
-COPY UNPAVED_BASE_WEIGHT /app/UNPAVED_BASE_WEIGHT
-COPY UNPAVED_BASE_WEIGHT/yoloe11l-pf-seg.pt /app/yoloe11l-pf-seg.pt
 
-# 6. ultralytics를 PyPI에서 설치합니다.
+# 8. SAM2 설치
+ENV SAM2_BUILD_CUDA=0
+ENV SAM2_BUILD_ALLOW_ERRORS=1
+WORKDIR /app/src/models/sam2
+RUN pip install --no-cache-dir -e .
+WORKDIR /app
+
+# 9. requirements_v0.02.txt 복사 및 설치
+COPY requirements_v0.02.txt .
+RUN pip install --no-cache-dir -r requirements_v0.02.txt
+
+# 10. ultralytics 설치
 RUN pip install ultralytics
 ENV YOLO_CONFIG_DIR=/app/ultralytics_config
 
-# 7. FastAPI 서버를 실행합니다.
-ENV PYTHONPATH=/app
+# 11. SAM2 모델 가중치와 설정 파일 준비
+RUN mkdir -p /app/src/models/sam2/checkpoints /app/src/models/sam2/sam2/configs/sam2.1
+COPY src/models/sam2/sam2/configs/sam2.1/sam2.1_hiera_l.yaml /app/src/models/sam2/sam2/configs/sam2.1/
+COPY src/models/sam2/checkpoints/sam2.1_hiera_large.pt /app/src/models/sam2/checkpoints/
+
+# 12. 환경 변수 설정
+ENV PYTHONPATH=/app:/app/src/models/sam2
+ENV CUDA_VISIBLE_DEVICES=0
+
+# 13. FastAPI 서버 실행
 CMD ["uvicorn", "src.main:app", "--host", "0.0.0.0", "--port", "8000"] 

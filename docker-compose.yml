@@ -1,22 +1,25 @@
 services:
   # FastAPI 애플리케이션 서비스
   api:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    image: auto_labeling-api:cpu-latest
-    container_name : auto_label-api-cpu-v0.02
+    image: auto-labeler:v0.03
+    container_name: auto_labeler_v3
     ports:
       - "8000:8000"
     working_dir: /app
     volumes:
-      - ./src:/app/src
-      - ./UNPAVED_BASE_WEIGHT:/app/UNPAVED_BASE_WEIGHT
+      - /home/tykim/workspace/DATA/:/DATA/
+      - /home/tykim/workspace/DATA53/:/DATA53/
+      - /home/tykim/workspace/project/Auto_Labeler/:/app
+      - /home/tykim/workspace/project/Auto_Labeler/src/models/sam2/checkpoints:/app/src/models/sam2/checkpoints
+      - /home/tykim/workspace/project/Auto_Labeler/src/models/sam2/sam2/configs:/app/src/models/sam2/sam2/configs
     environment:
       - PYTHONPATH=/app
+      - CUDA_VISIBLE_DEVICES=0
     deploy:
       resources:
-        limits:
-          cpus: '2'
-          memory: 6G
-    command: uvicorn src.main:app --workers 1 --host 0.0.0.0 --port 8000 --reload 
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    command: uvicorn src.main:app --host 0.0.0.0 --port 8000 
