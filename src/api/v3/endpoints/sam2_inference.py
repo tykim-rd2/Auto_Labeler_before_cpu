@@ -1,5 +1,6 @@
 import base64
 import io
+import os
 import numpy as np
 from PIL import Image
 import torch
@@ -10,6 +11,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from typing import List, Optional, Dict, Any, Union
 from src.model_loader import get_model
+from src.utils.image_cache import image_cache
 import logging
 
 logger = logging.getLogger(__name__)
@@ -269,13 +271,33 @@ async def sam2_inference_shapes(input_data: SAM2ShapesRequest):
             image = base64_to_image(input_data.image)
             image_url = ""
         elif input_data.imageUrl:
-            # URL 이미지
-            import requests
-            response = requests.get(input_data.imageUrl, verify=False, timeout=60)
-            response.raise_for_status()
-            image_array = np.frombuffer(response.content, np.uint8)
-            image = cv2.imdecode(image_array, cv2.IMREAD_COLOR)
-            image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+            # URL 또는 로컬 파일 경로 처리
+            
+            # 로컬 파일 경로인지 확인
+            if os.path.isabs(input_data.imageUrl) or os.path.exists(input_data.imageUrl):
+                # 로컬 파일 경로인 경우
+                logger.info(f"Loading image from local file: {input_data.imageUrl}")
+                if not os.path.exists(input_data.imageUrl):
+                    raise FileNotFoundError(f"Image file not found: {input_data.imageUrl}")
+                
+                # PIL로 이미지 로드
+                img = Image.open(input_data.imageUrl)
+                img = img.convert('RGB')
+                image = np.array(img)
+            else:
+                # URL인 경우 - 캐시 시스템 사용
+                logger.info(f"Processing image URL: {input_data.imageUrl}")
+                image, cache_hit = image_cache.get_image(input_data.imageUrl)
+                
+                if image is None:
+                    raise HTTPException(status_code=400, detail="Failed to load image from URL")
+                
+                # 캐시 히트 로깅
+                if cache_hit:
+                    logger.info(f"Cache hit for URL: {input_data.imageUrl}")
+                else:
+                    logger.info(f"Downloaded and cached URL: {input_data.imageUrl}")
+            
             image_url = input_data.imageUrl
         else:
             raise HTTPException(status_code=400, detail="Either image or imageUrl must be provided")
@@ -417,3 +439,20 @@ async def sam2_inference_shapes(input_data: SAM2ShapesRequest):
 async def sam2_inference_compatibility(input_data: SAM2ShapesRequest):
     """SAM2 추론 - 호환성 유지"""
     return await sam2_inference_shapes(input_data)
+
+# 캐시 관리 엔드포인트
+@router.get("/cache/stats")
+async def get_cache_stats():
+    """이미지 캐시 통계 정보 반환"""
+    return image_cache.get_stats()
+
+@router.delete("/cache/clear")
+async def clear_cache():
+    """캐시 전체 삭제"""
+    try:
+        image_cache.clear_cache()
+        logger.info("Cache cleared successfully")
+        return {"message": "Cache cleared successfully"}
+    except Exception as e:
+        logger.error(f"Failed to clear cache: {e}")
+        raise HTTPException(status_code=500, detail=f"Failed to clear cache: {str(e)}")

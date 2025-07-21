@@ -12,9 +12,17 @@ services:
       - /home/tykim/workspace/project/Auto_Labeler/:/app
       - /home/tykim/workspace/project/Auto_Labeler/src/models/sam2/checkpoints:/app/src/models/sam2/checkpoints
       - /home/tykim/workspace/project/Auto_Labeler/src/models/sam2/sam2/configs:/app/src/models/sam2/sam2/configs
+      - ./cache:/app/cache  # 이미지 캐시 영구 보존
     environment:
       - PYTHONPATH=/app
       - CUDA_VISIBLE_DEVICES=0
+      # 이미지 캐시 설정
+      - IMAGE_CACHE_DIR=/app/cache/images
+      - MAX_CACHE_SIZE_GB=10.0
+      - MAX_FILE_SIZE_MB=100.0
+      - CACHE_CLEANUP_THRESHOLD=0.8
+      - DOWNLOAD_TIMEOUT=60
+      - CACHE_ENABLED=true
     deploy:
       resources:
         reservations:
