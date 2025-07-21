@@ -165,7 +165,7 @@ def convert_inference_to_shapes(
                     
                     # 좌표 클리핑
                     x = max(0, min(x, image_width))
-                    y = max(0, min(y, image_height))
+                    y = max(0, min(y, image_hedht))
                     
                     points.append({
                         "x": x,
