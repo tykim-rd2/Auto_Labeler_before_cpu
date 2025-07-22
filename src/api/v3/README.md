@@ -511,7 +511,7 @@ def extract_polygon_edges(mask, approx_epsilon=0.002):
    http://localhost:8000/docs#/sam2
    ```
 
-### 📊 **Monitoring & Debugging**
+### **Monitoring & Debugging**
 
 #### **Log Monitoring**
 ```bash

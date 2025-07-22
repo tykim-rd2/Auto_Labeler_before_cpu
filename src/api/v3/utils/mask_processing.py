@@ -11,7 +11,8 @@ logger = logging.getLogger(__name__)
 
 
 def process_separated_masks(det: Dict[str, Any], non_overlapping_mask: np.ndarray, 
-                          min_mask_area_pixels: float, image_shape: tuple) -> List[Dict[str, Any]]:
+                          min_mask_area_pixels: float, image_shape: tuple, 
+                          use_largest_contour_only: bool = False) -> List[Dict[str, Any]]:
     """분리된 마스크를 개별적으로 처리"""
     # 모폴로지 연산으로 노이즈 제거
     kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))
@@ -22,8 +23,17 @@ def process_separated_masks(det: Dict[str, Any], non_overlapping_mask: np.ndarra
     contours, _ = cv2.findContours(cleaned_mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
     separated_detections = []
     
+    # 단일 컨투어 모드: 포인트 입력 시 가장 큰 컨투어만 사용
+    if use_largest_contour_only and contours:
+        # 가장 큰 컨투어 선택
+        largest_contour = max(contours, key=cv2.contourArea)
+        contours_to_process = [largest_contour]
+        logger.info(f"Single contour mode: using largest contour only (area={cv2.contourArea(largest_contour):.1f}) from {len(contours)} contours")
+    else:
+        contours_to_process = contours
+    
     # 각 컨투어 처리
-    for idx, contour in enumerate(contours):
+    for idx, contour in enumerate(contours_to_process):
         area = cv2.contourArea(contour)
         
         # 면적 및 형태 유효성 검사
@@ -78,11 +88,10 @@ def _is_valid_contour(contour: np.ndarray, area: float, min_area: float) -> bool
     
     # 형태 복잡도 체크 (circularity ratio)
     circularity = 4 * np.pi * area / (perimeter * perimeter)
-    if circularity < 0.001:  # 너무 복잡한 형태는 제외
+    if circularity < 0.005:  # 너무 복잡한 형태는 제외
         return False
     
     return True
-
 
 def _simplify_contour(contour: np.ndarray, approx_epsilon: float = 0.0005) -> List[List[float]]:
     """컨투어 단순화"""

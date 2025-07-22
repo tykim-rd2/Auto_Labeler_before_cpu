@@ -57,9 +57,21 @@ async def sam2_inference_shapes(input_data: SAM2ShapesRequest):
         
         masks, iou_predictions = predictor.predict(image, point_coords, point_labels, box)
         
+        # 최적 마스크 선택 모드: 포인트 프롬프트만 있고 박스가 없는 경우
+        # SAM2는 항상 3개의 후보 마스크를 반환하므로 최고 IoU 마스크 선택
+        optimal_mask_mode = (
+            point_coords is not None and box is None
+        )
+        
+        # 단일 컨투어 모드: 포인트 프롬프트 사용시 가장 큰 컨투어만 반환
+        # 단일 점과 다중 점 모두 적용 (SAM2 마스크 내 여러 연결되지 않은 영역 처리)
+        single_contour_mode = (
+            point_coords is not None and box is None
+        )
+        
         # 결과 처리
         detections = _process_masks_to_detections(
-            masks, iou_predictions, input_data.classes, min_mask_area_pixels, image.shape
+            masks, iou_predictions, input_data.classes, min_mask_area_pixels, image.shape, optimal_mask_mode, single_contour_mode
         )
         
         # 응답 생성
@@ -149,7 +161,7 @@ async def sam2_inference_avoid_polygons(request: SAMRequest):
 
 @router.post("/sam/inference/", response_model=SAM2ShapesResponse)
 async def sam2_inference_compatibility(input_data: SAM2ShapesRequest):
-    """SAM2 추론 - 호환성 유지"""
+    """SAM2 추론 - 호환성 유지 (single point mask selection 적용)"""
     return await sam2_inference_shapes(input_data)
 
 
@@ -214,11 +226,22 @@ def _load_image_from_request(input_data: SAM2ShapesRequest) -> tuple:
     return image, image_url
 
 
-def _process_masks_to_detections(masks, iou_predictions, classes, min_mask_area_pixels, image_shape):
+def _process_masks_to_detections(masks, iou_predictions, classes, min_mask_area_pixels, image_shape, optimal_mask_mode=False, single_contour_mode=False):
     """마스크를 detection 결과로 변환"""
     detections = []
     
-    for idx, (mask, iou_pred) in enumerate(zip(masks, iou_predictions)):
+    # 최적 마스크 선택: 포인트 프롬프트 사용시 최고 IoU 마스크만 선택
+    # SAM2는 multimask_output=True로 항상 3개 후보를 반환하므로 최적 선택 필요
+    if optimal_mask_mode and len(masks) > 1:
+        best_idx = int(iou_predictions.argmax())
+        masks_to_process = [masks[best_idx]]
+        iou_preds_to_process = [iou_predictions[best_idx]]
+        logger.info(f"Optimal mask selection: chose mask {best_idx} with IoU {iou_predictions[best_idx]:.3f} from {len(masks)} candidates")
+    else:
+        masks_to_process = masks
+        iou_preds_to_process = iou_predictions
+    
+    for idx, (mask, iou_pred) in enumerate(zip(masks_to_process, iou_preds_to_process)):
         # 마스크를 numpy 배열로 변환
         if hasattr(mask, 'cpu'):
             mask_np = mask.cpu().numpy().astype('uint8')
@@ -232,9 +255,9 @@ def _process_masks_to_detections(masks, iou_predictions, classes, min_mask_area_
             "predicted_iou": float(iou_pred)
         }
         
-        # 마스크 처리 및 분리
+        # 마스크 처리 및 분리 (단일 컨투어 모드시 가장 큰 컨투어만 사용)
         processed_segments = process_separated_masks(
-            det_info, mask_np, min_mask_area_pixels, image_shape
+            det_info, mask_np, min_mask_area_pixels, image_shape, single_contour_mode
         )
         
         detections.extend(processed_segments)

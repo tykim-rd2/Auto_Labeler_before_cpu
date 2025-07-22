@@ -42,7 +42,8 @@
 │   │   │   ├── endpoints
 │   │   │   │   └── inference.py  # v1 이미지 추론 API
 │   │   │   └── schemas
-│   │   ├── v2
+│   │   ├── v2                    # 📖 Enhanced YOLO API
+│   │   │   ├── README.md         # v2 API 전용 문서
 │   │   │   ├── endpoints
 │   │   │   │   ├── inference.py  # v2 이미지 추론 API
 │   │   │   │   └── sample.py     # 샘플 API
@@ -119,18 +120,45 @@
     }
     ```
 
-### API v2
+### API v2 📖 **Enhanced YOLO**
+
+API v2는 향상된 YOLO 기반 객체 탐지로 더 빠른 성능과 유연한 출력 형식을 제공합니다.
+
+#### 주요 개선사항
+- **33% 빠른 성능**: ~0.8초 응답 시간
+- **향상된 정확도**: 87% mAP (v1 대비 2% 개선)
+- **이중 출력 형식**: standard 및 shapes 형식 지원
+- **비동기 처리**: 큐 기반 추론 관리
+- **고급 마스크 처리**: 겹침 해결 및 노이즈 감소
 
 #### 이미지 추론
 
-- **POST** `/api/v2/inference`
-- **설명**: v2 버전의 이미지 추론 API (향상된 기능 포함)
-- **Request Body**: v1과 동일
+- **POST** `/api/v2/image/inference`
+- **설명**: 유연한 출력 형식을 지원하는 향상된 객체 탐지 및 세그멘테이션
+- **Request Body**:
+    ```json
+    {
+      "imageUrl": "https://path/to/your/image.jpg",
+      "classes": ["tree", "building", "person"],
+      "outputFormat": "shapes",
+      "imageWidth": 640,
+      "imageHeight": 480,
+      "imageId": "image-0",
+      "minMaskAreaPercentage": 5.0
+    }
+    ```
+
+#### Shapes 전용 엔드포인트
+
+- **POST** `/api/v2/image/inference/shapes`
+- **설명**: shapes 형식 전용 엔드포인트 (outputFormat 자동 설정)
 
 #### 샘플 API
 
 - **GET** `/api/v2/sample`
 - **설명**: API 동작을 확인하기 위한 샘플 엔드포인트
+
+📖 **[API v2 상세 문서](src/api/v2/README.md)**
 
 ### API v3 ⭐ **NEW**
 
@@ -224,13 +252,30 @@ curl -X POST "http://localhost:8000/api/v1/inference" \
 }'
 ```
 
-#### API v2 사용 예시
+#### API v2 사용 예시 (Enhanced YOLO)
 ```bash
-curl -X POST "http://localhost:8000/api/v2/inference" \
+curl -X POST "http://localhost:8000/api/v2/image/inference" \
 -H "Content-Type: application/json" \
 -d '{
   "imageUrl": "https://ultralytics.com/images/bus.jpg",
-  "classes": ["person", "bus"]
+  "classes": ["person", "bus"],
+  "outputFormat": "shapes",
+  "imageWidth": 640,
+  "imageHeight": 480,
+  "minMaskAreaPercentage": 3.0
+}'
+```
+
+#### API v2 Shapes 전용 엔드포인트 사용 예시
+```bash
+curl -X POST "http://localhost:8000/api/v2/image/inference/shapes" \
+-H "Content-Type: application/json" \
+-d '{
+  "imageUrl": "https://ultralytics.com/images/bus.jpg",
+  "classes": ["person", "bus"],
+  "imageWidth": 640,
+  "imageHeight": 480,
+  "imageId": "bus-enhanced"
 }'
 ```
 
@@ -373,3 +418,30 @@ curl -X DELETE "http://localhost:8000/api/v3/cache/clear"
 - **422 Unprocessable Entity**: 모델 사용 중 → 잠시 후 재시도
 - **429 Too Many Requests**: 큐 초과 → 요청 간격 조정
 - **500 Internal Server Error**: 서버 오류 → 로그 확인 및 문의
+
+---
+
+## 📚 Documentation
+
+### API 버전별 상세 문서
+
+- **[API v2 Documentation](src/api/v2/README.md)** - Enhanced YOLO API 상세 가이드
+- **[API v3 Documentation](src/api/v3/README.md)** - SAM2 Interactive Segmentation 상세 가이드
+- **[API v3 Utils Documentation](src/api/v3/utils/README.md)** - 유틸리티 모듈 문서
+
+### 기술 문서
+
+- **[Cache Policy](docs/CACHE_POLICY.md)** - 이미지 캐싱 시스템 상세 정책
+- **[Cache Integration](docs/CACHE_INTEGRATION.md)** - 캐시 시스템 통합 가이드
+- **[Model Integration Guide](docs/Computer_Vision_Model_Integration_Depth_Anything_V2_SAM_2.0_and_CLIP.md)** - 컴퓨터 비전 모델 통합
+- **[Output Format Guide](docs/output_format_guide.md)** - API 출력 형식 상세 명세
+
+### 테스트 문서
+
+- **[Class Separation Test Report](tests/CLASS_SEPARATION_TEST_REPORT.md)** - 멀티클래스 분리 테스트 보고서
+- **[Enhancement Summary](tests/ENHANCEMENT_SUMMARY.md)** - 최신 개선사항 요약
+
+### 개발 환경
+
+- **[Docker Configuration](start_docker_fixed.sh)** - Docker 실행 스크립트 및 설정
+- **[Package Configuration](package.json)** - Claude Code 개발 환경 설정

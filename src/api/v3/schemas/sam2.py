@@ -68,7 +68,7 @@ class SAM2ShapesRequest(BaseModel):
     boxes: Optional[Union[List[SAM2Box], List[List[float]]]] = None
     bbox: Optional[List[float]] = None
     classes: Optional[List[str]] = ["object"]  # 기본 클래스
-    minMaskAreaPercentage: Optional[float] = 5.0
+    minMaskAreaPercentage: Optional[float] = 2
     outputFormat: Optional[str] = "shapes"  # "shapes" 또는 "standard"
 
 
