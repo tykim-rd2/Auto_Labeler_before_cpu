@@ -1,15 +1,23 @@
-from pydantic import BaseModel
-from typing import List, Optional, Dict, Union
+"""
+Consolidated schemas for SAM2 API endpoints
+Removes duplicate definitions and consolidates all SAM2-related schemas
+"""
+from pydantic import BaseModel, Field
+from typing import List, Optional, Dict, Any, Union
 
+
+# Base schemas (existing)
 class Point(BaseModel):
     x: float
     y: float
+
 
 class Box(BaseModel):
     x1: float
     y1: float
     x2: float
     y2: float
+
 
 class SAM2Input(BaseModel):
     image: str  # base64 encoded image
@@ -18,15 +26,78 @@ class SAM2Input(BaseModel):
     bbox: Optional[List[float]] = None  # 단일 bbox 지원 [x1, y1, x2, y2]
     text_prompt: Optional[str] = None
 
+
 class Segment(BaseModel):
     segmentation: List[List[List[int]]]  # List of binary masks
     area: float
     bbox: List[float]  # [x1, y1, width, height]
     predicted_iou: float
 
+
 class SAM2Response(BaseModel):
     success: bool
     message: str = "Success"
     segments: List[Segment]
     classes: List[str] = []  # 빈 클래스 리스트
-    inference_time: float 
+    inference_time: float
+
+
+# Extended schemas for shapes format (consolidated from sam2_inference.py)
+class SAM2Point(BaseModel):
+    """SAM2 포인트 프롬프트 (Point 확장)"""
+    x: float
+    y: float
+
+
+class SAM2Box(BaseModel):
+    """SAM2 박스 프롬프트 (Box 확장)"""
+    x1: float
+    y1: float
+    x2: float
+    y2: float
+
+
+class SAM2ShapesRequest(BaseModel):
+    """SAM2 요청 (shapes 포맷)"""
+    imageUrl: Optional[str] = None
+    image: Optional[str] = None  # base64 encoded image
+    imageId: Optional[str] = "image-0"
+    imageWidth: Optional[int] = None
+    imageHeight: Optional[int] = None
+    points: Optional[Union[List[SAM2Point], List[List[float]]]] = None
+    boxes: Optional[Union[List[SAM2Box], List[List[float]]]] = None
+    bbox: Optional[List[float]] = None
+    classes: Optional[List[str]] = ["object"]  # 기본 클래스
+    minMaskAreaPercentage: Optional[float] = 5.0
+    outputFormat: Optional[str] = "shapes"  # "shapes" 또는 "standard"
+
+
+class ShapePoint(BaseModel):
+    """Shape의 점 정보"""
+    x: float
+    y: float
+    isHighlighted: bool = False
+    isSelected: bool = False
+
+
+class Shape(BaseModel):
+    """Shape 정보"""
+    id: str
+    type: str = "polygon"
+    classId: str
+    className: str
+    points: List[ShapePoint]
+    isClosed: bool = True
+    metadata: Optional[Dict[str, Any]] = None
+
+
+class SAM2ShapesResponse(BaseModel):
+    """SAM2 응답 (shapes 포맷)"""
+    imageId: str
+    imageUrl: str = ""
+    shapes: List[Shape]
+    marks: List[Any] = []
+    imageWidth: int
+    imageHeight: int
+    processing_times: Optional[Dict[str, float]] = None
+    total_detections: Optional[int] = None 

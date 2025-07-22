@@ -46,10 +46,10 @@ class APITester:
             raise
     
     def test_and_visualize(self, request_data: Dict[str, Any], 
-                          save_response: bool = False,
-                          save_visualization: bool = False,
-                          show_visualization: bool = False,  # 서버 환경에서는 기본적으로 False
-                          output_dir: str = "test_results") -> Dict[str, Any]:
+                        save_response: bool = False,
+                        save_visualization: bool = False,
+                        show_visualization: bool = False,  # 서버 환경에서는 기본적으로 False
+                        output_dir: str = "test_results") -> Dict[str, Any]:
         """API 테스트를 실행하고 결과를 시각화합니다."""
         
         # 출력 디렉토리 생성

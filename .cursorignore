@@ -1,4 +1,12 @@
 *.jpg
 *.png
-
-
+*.jpeg
+*.gif
+*.bmp
+*.tiff
+*.ico
+*.webp
+*.svg
+*.heic
+*.heif
+*.heif

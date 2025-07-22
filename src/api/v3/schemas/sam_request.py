@@ -14,10 +14,25 @@ class Box(BaseModel):
     x2: float = Field(..., description="오른쪽 하단 X 좌표")
     y2: float = Field(..., description="오른쪽 하단 Y 좌표")
 
+class ExistingShape(BaseModel):
+    """기존 polygon 영역 정보"""
+    id: str = Field(..., description="Shape 고유 ID")
+    type: str = Field(..., description="Shape 타입 (polygon)")
+    classId: str = Field(..., description="클래스 ID")
+    className: str = Field(..., description="클래스 이름")
+    points: List[Dict[str, float]] = Field(..., description="기존 polygon 포인트들 [{'x': float, 'y': float}, ...]")
+    isClosed: bool = Field(True, description="닫힌 polygon 여부")
+
 class SAMRequest(BaseModel):
-    """SAM2 추론 요청"""
+    """SAM2 추론 요청 (기존 polygon 회피 기능 포함)"""
     image_url: str = Field(..., description="이미지 URL")
     image_id: Optional[str] = Field(None, description="이미지 ID (없으면 자동 생성)")
+    image_width: int = Field(..., description="이미지 너비")
+    image_height: int = Field(..., description="이미지 높이")
+    existing_shapes: Optional[List[ExistingShape]] = Field(
+        default=None, 
+        description="회피해야 할 기존 polygon 영역들"
+    )
     points: Optional[List[Point]] = Field(None, description="클릭 포인트 프롬프트 목록")
     boxes: Optional[List[Box]] = Field(None, description="바운딩 박스 프롬프트 목록")
     min_mask_area_percentage: float = Field(
@@ -25,6 +40,10 @@ class SAMRequest(BaseModel):
         description="최소 마스크 면적 비율 (이미지 면적 대비 %)",
         ge=0.0,
         le=100.0
+    )
+    avoid_existing_polygons: bool = Field(
+        default=True,
+        description="기존 polygon 영역 회피 여부"
     )
 
 class Segment(BaseModel):

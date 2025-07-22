@@ -6,8 +6,7 @@
 
 # Run with docker
 docker run -it -d --ipc=host --gpus all \
-  -v /home/tykim/workspace/DATA/:/DATA/ \
-  -v /home/tykim/workspace/DATA53/:/DATA53/ \
+  -v /DATA/:/DATA/ \
   -v /home/tykim/workspace/project/Auto_Labeler/:/app \
   -v /home/tykim/workspace/project/Auto_Labeler/src/models/sam2/checkpoints:/app/src/models/sam2/checkpoints \
   -v /home/tykim/workspace/project/Auto_Labeler/src/models/sam2/sam2/configs:/app/src/models/sam2/sam2/configs \
