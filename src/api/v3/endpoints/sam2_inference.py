@@ -23,8 +23,15 @@ from src.utils.image_cache import image_cache
 logger = logging.getLogger(__name__)
 router = APIRouter()
 
-# Initialize SAM2 predictor (reusable)
-sam2_predictor = SAM2Predictor()
+# Initialize SAM2 predictor lazily
+sam2_predictor = None
+
+def get_sam2_predictor():
+    """SAM2 predictor 인스턴스를 지연 로딩으로 가져오기"""
+    global sam2_predictor
+    if sam2_predictor is None:
+        sam2_predictor = SAM2Predictor()
+    return sam2_predictor
 
 
 @router.post("/sam/inference/shapes", response_model=SAM2ShapesResponse)
@@ -43,11 +50,12 @@ async def sam2_inference_shapes(input_data: SAM2ShapesRequest):
         min_mask_area_pixels = (image_height * image_width) * (input_data.minMaskAreaPercentage / 100.0)
         
         # 프롬프트 준비 및 예측 수행
-        point_coords, point_labels, box = sam2_predictor.prepare_prompts(
+        predictor = get_sam2_predictor()
+        point_coords, point_labels, box = predictor.prepare_prompts(
             input_data.points, input_data.boxes, input_data.bbox
         )
         
-        masks, iou_predictions = sam2_predictor.predict(image, point_coords, point_labels, box)
+        masks, iou_predictions = predictor.predict(image, point_coords, point_labels, box)
         
         # 결과 처리
         detections = _process_masks_to_detections(
@@ -97,14 +105,15 @@ async def sam2_inference_avoid_polygons(request: SAMRequest):
         min_mask_area_pixels = (image_height * image_width) * (request.min_mask_area_percentage / 100.0)
         
         # 프롬프트 준비 및 예측 수행
-        point_coords, point_labels, box = sam2_predictor.prepare_prompts(
+        predictor = get_sam2_predictor()
+        point_coords, point_labels, box = predictor.prepare_prompts(
             request.points, request.boxes
         )
         
-        masks, iou_predictions = sam2_predictor.predict(image, point_coords, point_labels, box)
+        masks, iou_predictions = predictor.predict(image, point_coords, point_labels, box)
         
         # 마스크 처리 및 세그먼트 생성
-        mask_results = sam2_predictor.process_masks(
+        mask_results = predictor.process_masks(
             masks, iou_predictions, exclusion_mask, min_mask_area_pixels
         )
         
@@ -160,6 +169,32 @@ async def clear_cache():
     except Exception as e:
         logger.error(f"Failed to clear cache: {e}")
         raise HTTPException(status_code=500, detail=f"Failed to clear cache: {str(e)}")
+
+
+@router.get("/health")
+async def health_check():
+    """SAM2 API 헬스체크"""
+    global sam2_predictor
+    
+    status = {
+        "status": "healthy",
+        "api_version": "v0.03",
+        "sam2_model_loaded": sam2_predictor is not None and sam2_predictor._model_loaded if sam2_predictor else False,
+        "cache_enabled": True
+    }
+    
+    try:
+        # SAM2 모델 상태 체크 (실제로 로드하지는 않음)
+        from src.model_loader import get_model
+        # 모델 파일 존재 여부만 체크
+        import os
+        model_path = "/app/src/models/sam2/checkpoints/sam2.1_hiera_large.pt"
+        status["sam2_model_file_exists"] = os.path.exists(model_path)
+        
+    except Exception as e:
+        status["sam2_model_error"] = str(e)
+    
+    return status
 
 
 # Helper functions for cleaner endpoint code

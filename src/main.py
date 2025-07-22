@@ -26,9 +26,21 @@ async def lifespan(app: FastAPI):
         
     # 로깅 설정 적용
     setup_logging()
-    # Load the ML models
-    load_model("yolo")  # YOLO 모델 로드
-    load_model("sam2")  # SAM2 모델 로드
+    
+    # Load the ML models (optional - will load on demand)
+    try:
+        logger.info("Attempting to load YOLO model...")
+        load_model("yolo")  # YOLO 모델 로드
+        logger.info("YOLO model loaded successfully")
+    except Exception as e:
+        logger.warning(f"Failed to load YOLO model: {e}")
+    
+    try:
+        logger.info("Attempting to load SAM2 model...")
+        load_model("sam2")  # SAM2 모델 로드  
+        logger.info("SAM2 model loaded successfully")
+    except Exception as e:
+        logger.warning(f"Failed to load SAM2 model: {e}")
     
     # 추론 워커 시작
     logger.info("Starting inference worker...")
@@ -80,7 +92,43 @@ def health_check():
     """
     헬스 체크 엔드포인트.
     """
-    return {"status": "ok"}
+    import os
+    
+    status = {
+        "status": "healthy",
+        "api_version": "0.03",
+        "services": {
+            "yolo_model_available": False,
+            "sam2_model_available": False
+        }
+    }
+    
+    # YOLO 모델 체크
+    try:
+        from src.model_loader import get_model
+        yolo_model = get_model("yolo")
+        status["services"]["yolo_model_available"] = yolo_model is not None
+    except:
+        pass
+    
+    # SAM2 모델 체크
+    try:
+        from src.model_loader import get_model
+        sam2_model = get_model("sam2")
+        status["services"]["sam2_model_available"] = sam2_model is not None
+    except:
+        pass
+    
+    # 모델 파일 존재 여부
+    yolo_path = os.path.exists("UNPAVED_BASE_WEIGHT")
+    sam2_path = os.path.exists("/app/src/models/sam2/checkpoints/sam2.1_hiera_large.pt")
+    
+    status["model_files"] = {
+        "yolo_weights_exist": yolo_path,
+        "sam2_weights_exist": sam2_path
+    }
+    
+    return status
 
 @app.get("/routes")
 def list_routes():

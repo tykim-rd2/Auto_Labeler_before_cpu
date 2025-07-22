@@ -48,11 +48,12 @@
 #local test yolo
 curl -X POST -H "Content-Type: application/json" -d '{
 	"imageId": "image-0",
-	"imageUrl": "https://mturk.daedongai-mlops.com/api/proxy?url=https%3A%2F%2Fmtruk-main-bucket.s3.us-east-2.amazonaws.com%2Fdatasets%2Fextracted_unpaved_test_v1%2Fframe_00009.png%3FX-Amz-Algorithm%3DAWS4-HMAC-SHA256%26X-Amz-Content-Sha256%3DUNSIGNED-PAYLOAD%26X-Amz-Credential%3DASIA6JQ445PYFQKC7BUE%252F20250721%252Fus-east-2%252Fs3%252Faws4_request%26X-Amz-Date%3D20250721T063522Z%26X-Amz-Expires%3D87000%26X-Amz-Security-Token%3DIQoJb3JpZ2luX2VjELf%252F%252F%252F%252F%252F%252F%252F%252F%252F%252FwEaCXVzLWVhc3QtMSJGMEQCIGIOT5VnGSY6UjjS7ip5DCFAeSnk5DGvvTeiS7Cdaq%252FhAiBhlnFjpFl2h1WLGI13QzLefYQx5HMKdmO%252BHkmDuV%252BGJyrFBQjP%252F%252F%252F%252F%252F%252F%252F%252F%252F%252F8BEAAaDDk4MjUzNDM4NDYyNCIM9rkjg8jkcst9a3LFKpkFUfAZXoA9ZtX3lyaOSpIzTphjeNI1zz22RL0kK2ayssCkDsWE6eEJu5A1pMpfZd3rFAGkptNCCP7qla86yOarlssvTeDmCPgSYYjCs%252Fvc9EPVIpVojmOzT7ehjz1G%252FY6skdQ0dwHiH0snZ4HqRnrvTh%252FSA9eBC%252BwBwlI0iR7vl%252FpHvv3ERf4HGbnBvsRzAXUfhjeKHXZvq7TFqDjlkJE9%252FW%252FldQqEUsHWRq%252FdVEjvC41sPw19aAGn6AaPmgJTGA871M6DEkDTaBDvO%252B7tcvneqp6TqWhnyTftQ6OVTAMR9nQg0dmes09oX6ooTXCHwJ8ZuaSsSDN37NvFDe10DE1%252FJDlyhXQbHzkprAqjFFpsv7YPuHz1DAgu9pPkFFFiYNQ8NUjY5yn2wX8qWk6ckGquOM8ADU%252Fd3BGznTjMsEBcBjgDtf34ZYoU9GPemVho7Mxmm%252FL39woDnUPQ%252FpJ49YlgSZhbstJb07MX%252BYKxPQVuZH9k960Z%252Fw75lrvxfdBh4upfqZTMNm2jBPdiIz%252B3XIxrLx4a9VcOWRI%252FxPPjKFBeHwyT9lDDpKK5zkwqyHQZnUk6YVlVlZuf7s1ZTJOumHwn8f9o0hSwPC1KkbEq%252FKTjqlUynUF0esYxjNdOPYgsbD3HOS490z%252F3XrcbC47j%252BMKqg2Lw6zNbgWjyeK166%252FD0gS1DLQzgijVKGAv1uWAGRvzZMwht973mjPlSFZ1kzYTUktLBEi71Ttr41ctRX3LPeqy%252BkIazC5GGZwFLC8yZpeAGYpKPVy8ipqd7M6oF%252F6sdtiheF%252FgbWewh39C4CHoLqeSX4NGNViHzaddk3hiZWAc4jX4JyzsCrnhg6pdK5O5Pc8dXXZLFD1ySlaLO8VozsNs0%252BRnQKTvKPAswybT3wwY6sgFLQmPLLq%252BDhPL%252Fo6geT4dVvHkoW8BvQqeSNCaXzt1tLhfXB4KBwrBJwEqKWgtGFYCmVJ6Hnab%252FNYoIoBzqgD3J0CfWKIm4Tqp8yKzW7CeiVbAcLAW8XndAiq73efR6nNqeyU2LrzijLSf1XX5mZt22bZZfZ5K2drWiSIq4Cj6mdotFZd8bfc9no5%252BUvZlm5maFwMfg5C%252BQbCBm7PxXUqr1NJQa485R%252F1VJnpTvVTnQSGYN%26X-Amz-Signature%3Dd3b1f848c9c37ab737a4bb4946e8c8ba6fbcc04e8581a976dcf50a1fee52c648%26X-Amz-SignedHeaders%3Dhost%26x-amz-checksum-mode%3DENABLED%26x-id%3DGetObject",
+	"imageUrl": "http://172.16.62.65:3000/api/proxy?url=https%3A%2F%2Fmtruk-main-bucket.s3.us-east-2.amazonaws.com%2Fdatasets%2Forchard_test_250530%2Fframe00832.jpg%3FX-Amz-Algorithm%3DAWS4-HMAC-SHA256%26X-Amz-Content-Sha256%3DUNSIGNED-PAYLOAD%26X-Amz-Credential%3DAKIA6JQ445PYBN7OLFWO%252F20250722%252Fus-east-2%252Fs3%252Faws4_request%26X-Amz-Date%3D20250722T054301Z%26X-Amz-Expires%3D87000%26X-Amz-Signature%3Df6288fb7be77f6d91582d0b6f63143951aba72acb812751c96952c268a6916e9%26X-Amz-SignedHeaders%3Dhost%26x-amz-checksum-mode%3DENABLED%26x-id%3DGetObject",
 	"classes" : ["tree"],
 	"shapes": [],
 	"marks": [],
-	"points": [[100,100]],
+	"points": [[200,200],[500,500], [700, 700]],
 	"imageWidth": 640,
 	"imageHeight": 480
-  }' http://172.16.62.53:8000/api/v3/sam/inference/
+  }' http://172.16.62.23:8000/api/v3/sam/inference/
+

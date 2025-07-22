@@ -1,0 +1,109 @@
+services:
+  # FastAPI 애플리케이션 서비스 - Fixed for v0.03
+  api:
+    image: tykimdocker/auto_labeler_api:gpu-v0.01
+    container_name: auto_labeler_v3
+    hostname: auto-labeler-api
+    
+    ports:
+      - "8000:8000"
+    
+    working_dir: /app
+    
+    # Fixed volume mounts with proper paths
+    volumes:
+      - /DATA/:/DATA/:ro
+      - /home/tykim/project/Auto_Labeler/:/app
+      - /home/tykim/project/Auto_Labeler/src/models/sam2/checkpoints:/app/src/models/sam2/checkpoints:ro
+      - /home/tykim/project/Auto_Labeler/src/models/sam2/sam2/configs:/app/src/models/sam2/sam2/configs:ro
+      - ./cache:/app/cache  # 이미지 캐시 영구 보존
+    
+    environment:
+      # Fixed Python path configuration
+      - PYTHONPATH=/app
+      - PYTHONUNBUFFERED=1
+      - PYTHONDONTWRITEBYTECODE=1
+      
+      # GPU configuration
+      - CUDA_VISIBLE_DEVICES=0
+      - NVIDIA_VISIBLE_DEVICES=all
+      
+      # 이미지 캐시 설정
+      - IMAGE_CACHE_DIR=/app/cache/images
+      - MAX_CACHE_SIZE_GB=10.0
+      - MAX_FILE_SIZE_MB=100.0
+      - CACHE_CLEANUP_THRESHOLD=0.8
+      - DOWNLOAD_TIMEOUT=60
+      - CACHE_ENABLED=true
+      
+      # API version for refactored code
+      - API_VERSION=v0.03
+      - FASTAPI_ENV=production
+    
+    # GPU support
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    
+    # Fixed startup command with proper diagnostics
+    command: >
+      sh -c "
+        echo 'Container diagnostics...'
+        echo 'Working directory:' $$(pwd)
+        echo 'Python path:' $$PYTHONPATH
+        echo 'Files in /app:' && ls -la /app/ | head -5
+        echo 'Files in /app/src:' && ls -la /app/src/ | head -5
+        echo ''
+        echo 'Testing Python imports...'
+        cd /app && python -c '
+import sys
+import os
+sys.path.insert(0, \"/app\")
+print(\"Python version:\", sys.version)
+print(\"Python path:\", sys.path[:3])
+print(\"Current directory:\", os.getcwd())
+print(\"Files in current dir:\", [f for f in os.listdir(\".\") if not f.startswith(\".\")])
+try:
+    import src.main as main_module
+    print(\"SUCCESS: src.main imported successfully\")
+    if hasattr(main_module, \"app\"):
+        print(\"SUCCESS: FastAPI app found\")
+        print(\"App type:\", type(main_module.app))
+    else:
+        print(\"ERROR: FastAPI app not found\")
+        print(\"Available attributes:\", [attr for attr in dir(main_module) if not attr.startswith(\"_\")])
+except Exception as e:
+    print(\"ERROR: Import error:\", str(e))
+    print(\"Attempting alternative import methods...\")
+    try:
+        exec(\"import src.main\")
+        print(\"SUCCESS: Alternative import successful\")
+    except Exception as e2:
+        print(\"ERROR: Alternative import failed:\", str(e2))
+'
+        echo ''
+        echo 'Starting FastAPI server with python -m uvicorn...'
+        cd /app && python -m uvicorn src.main:app --host 0.0.0.0 --port 8000 --log-level info --access-log
+      "
+    
+    # Health check
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 30s
+      retries: 3
+      start_period: 60s
+    
+    # Restart policy
+    restart: unless-stopped
+    
+    # Logging
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "100m"
+        max-file: "3"

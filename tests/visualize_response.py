@@ -63,7 +63,8 @@ class ResponseVisualizer:
                     'class_name': shape.get('className', 'unknown'),
                     'class_id': shape.get('classId', 'unknown'),
                     'points': np.array(points, dtype=np.int32),
-                    'is_closed': shape.get('isClosed', True)
+                    'is_closed': shape.get('isClosed', True),
+                    'metadata': shape.get('metadata', {})
                 })
         
         return parsed_shapes

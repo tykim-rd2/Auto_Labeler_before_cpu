@@ -66,6 +66,17 @@ venv.bak/
 # Model files
 *.pth
 *.onnx
+*.pt
+*.pkl
+*.ptl
+*.pth.tar
+*.pth.tar.gz
+*.pth.tar.bz2
+*.pth.tar.xz
+*.pth.tar.lzma
+*.pth.tar.lz
+*.tat
+*.engine
 
 # Data
 # data/datasets/  # 주석 처리하여 `data` 폴더 전체를 포함하도록 함
@@ -90,3 +101,19 @@ logs/
 *.m4p
 *.m4b
 src/models/EdgeTAM
+
+#image
+*.jpg
+*.png
+*.jpeg
+*.gif
+*.bmp
+*.tiff
+*.ico
+*.webp
+*.svg
+*.heic
+*.heif
+
+#annotation
+*.json

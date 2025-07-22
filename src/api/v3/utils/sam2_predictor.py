@@ -12,17 +12,29 @@ logger = logging.getLogger(__name__)
 
 
 class SAM2Predictor:
-    """SAM2 모델 예측을 위한 유틸리티 클래스"""
+    """SAM2 모델 예측을 위한 유틸리티 클래스 (지연 로딩)"""
     
     def __init__(self):
         self.predictor = None
-        self._load_model()
+        self._model_loaded = False
     
     def _load_model(self):
-        """SAM2 모델 로드"""
-        self.predictor = get_model(model_type="sam2")
-        if self.predictor is None:
-            raise HTTPException(status_code=500, detail="Failed to load SAM2 model")
+        """SAM2 모델 지연 로딩"""
+        if not self._model_loaded:
+            try:
+                self.predictor = get_model(model_type="sam2")
+                if self.predictor is None:
+                    raise HTTPException(status_code=500, detail="Failed to load SAM2 model")
+                self._model_loaded = True
+                logger.info("SAM2 model loaded successfully")
+            except Exception as e:
+                logger.error(f"Failed to load SAM2 model: {e}")
+                raise HTTPException(status_code=500, detail=f"Failed to load SAM2 model: {str(e)}")
+    
+    def _ensure_model_loaded(self):
+        """모델이 로드되었는지 확인하고 필요시 로드"""
+        if not self._model_loaded:
+            self._load_model()
     
     def prepare_prompts(self, points: Optional[List[Any]] = None, 
                        boxes: Optional[List[Any]] = None,
@@ -86,6 +98,7 @@ class SAM2Predictor:
                 point_labels: Optional[np.ndarray] = None, 
                 box: Optional[np.ndarray] = None) -> Tuple[np.ndarray, np.ndarray]:
         """SAM2 예측 수행"""
+        self._ensure_model_loaded()
         device = next(self.predictor.model.parameters()).device
         
         # 예측 파라미터 준비

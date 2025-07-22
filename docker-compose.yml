@@ -1,17 +1,16 @@
 services:
   # FastAPI 애플리케이션 서비스
   api:
-    image: auto-labeler:v0.03
+    image: tykimdocker/auto_labeler_api:gpu-v0.01
     container_name: auto_labeler_v3
     ports:
       - "8000:8000"
     working_dir: /app
     volumes:
-      - /home/tykim/workspace/DATA/:/DATA/
-      - /home/tykim/workspace/DATA53/:/DATA53/
-      - /home/tykim/workspace/project/Auto_Labeler/:/app
-      - /home/tykim/workspace/project/Auto_Labeler/src/models/sam2/checkpoints:/app/src/models/sam2/checkpoints
-      - /home/tykim/workspace/project/Auto_Labeler/src/models/sam2/sam2/configs:/app/src/models/sam2/sam2/configs
+      - /DATA/:/DATA/
+      - /home/tykim/project/Auto_Labeler/:/app
+      - /home/tykim/project/Auto_Labeler/src/models/sam2/checkpoints:/app/src/models/sam2/checkpoints
+      - /home/tykim/project/Auto_Labeler/src/models/sam2/sam2/configs:/app/src/models/sam2/sam2/configs
       - ./cache:/app/cache  # 이미지 캐시 영구 보존
     environment:
       - PYTHONPATH=/app
