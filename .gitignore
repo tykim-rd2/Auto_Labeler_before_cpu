@@ -77,6 +77,7 @@ venv.bak/
 *.pth.tar.lz
 *.tat
 *.engine
+*.ts
 
 # Data
 # data/datasets/  # 주석 처리하여 `data` 폴더 전체를 포함하도록 함
