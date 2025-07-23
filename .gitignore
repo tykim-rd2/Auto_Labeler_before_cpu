@@ -1,3 +1,8 @@
+# =============================================================================
+# Auto Labeler Project .gitignore
+# Updated: 2025-07-23
+# =============================================================================
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
@@ -26,8 +31,6 @@ wheels/
 MANIFEST
 
 # PyInstaller
-#  Usually these files are written by a python script from a template
-#  before PyInstaller builds the exe, so as to inject date/other infos into it.
 *.manifest
 *.spec
 
@@ -63,33 +66,54 @@ venv.bak/
 .vscode/
 .cursor/
 
-# Model files
+# =============================================================================
+# AI/ML Model Files (LARGE FILES - Use Git LFS or external storage)
+# =============================================================================
+
+# Model weights and checkpoints
+*.pt
 *.pth
 *.onnx
-*.pt
 *.pkl
 *.ptl
 *.pth.tar
-*.pth.tar.gz
-*.pth.tar.bz2
-*.pth.tar.xz
-*.pth.tar.lzma
-*.pth.tar.lz
+*.pth.tar.*
 *.tat
 *.engine
+*.safetensors
+*.bin
+
+# Model-specific directories
+src/models/*/checkpoints/
+src/models/*/weights/
+UNPAVED_BASE_WEIGHT/
 *.ts
 
-# Data
-# data/datasets/  # 주석 처리하여 `data` 폴더 전체를 포함하도록 함
-data/
+# =============================================================================
+# Cache and Temporary Files
+# =============================================================================
+
+# Application cache
+cache/
+src/cache/
+*.cache/
 
 # Log files
 *.log
-*.csv
-src/logs/
 logs/
+src/logs/
 
-# videos
+# Temporary files
+*.tmp
+*.temp
+.DS_Store
+Thumbs.db
+
+# =============================================================================
+# Media Files (Large files that should not be in Git)
+# =============================================================================
+
+# Videos
 *.mp4
 *.avi
 *.mov
@@ -101,9 +125,16 @@ logs/
 *.m4v
 *.m4p
 *.m4b
-src/models/EdgeTAM
 
-#image
+# Images (Allow essential documentation images, exclude test/cache images)
+# Comment out specific patterns if you need some images in repo
+cache/**/*.jpg
+cache/**/*.png
+cache/**/*.jpeg
+test_results/**/*.jpg
+test_results/**/*.png
+
+# Uncomment below to exclude ALL images (current behavior)
 *.jpg
 *.png
 *.jpeg
@@ -116,16 +147,99 @@ src/models/EdgeTAM
 *.heic
 *.heif
 
-#annotation
-*.json
+# =============================================================================
+# Data and Datasets
+# =============================================================================
 
-#claude code
-*./node_modules
+# Data directories
+data/
+datasets/
+# Allow sample data for documentation
+!docs/samples/
+!examples/
 
-#cache
-*./cache
+# =============================================================================
+# Documentation and Examples (Review needed)
+# =============================================================================
 
-#ipynb
+# Jupyter notebooks (large example notebooks)
+# Comment out if you want to keep documentation notebooks
 *.ipynb
 
+# Large documentation files
+*.pdf
+
+# =============================================================================
+# Dependencies and Build Artifacts
+# =============================================================================
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Package files
+*.tar.gz
+*.zip
+*.rar
+
+# =============================================================================
+# Development and Testing
+# =============================================================================
+
+# Test results
+test_results/
+test-results/
+coverage_html/
+
+# Development databases
+*.db
+*.sqlite
+*.sqlite3
+
+# =============================================================================
+# Specific Large Files (Add as needed)
+# =============================================================================
+
+# Specific large files identified
 mobileclip_blt.ts
+
+# Third-party large assets
+src/models/yoloe/third_party/
+src/models/sam2/demo/
+src/models/sam2/notebooks/
+src/models/sam2/sav_dataset/
+
+# =============================================================================
+# Project-specific exclusions
+# =============================================================================
+
+# Configuration files with secrets
+config/secrets.yml
+config/production.yml
+.env.local
+.env.production
+
+# API keys and credentials
+*.key
+*.pem
+*.crt
+secrets/
+
+# =============================================================================
+# Allow Important Files (Exceptions)
+# =============================================================================
+
+# Allow essential config and documentation
+!README.md
+!requirements.txt
+!docker-compose.yml
+!Dockerfile
+!.gitignore
+!docs/
+!examples/small_sample.jpg
+
+# Allow essential schemas and configs
+!src/api/*/schemas/
+!config/default.yml

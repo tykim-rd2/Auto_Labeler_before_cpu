@@ -1,0 +1,56 @@
+{
+  "imageId": "test-object",
+  "imageUrl": "http://172.16.62.23:8082/proxy.jpg",
+  "shapes": [
+    {
+      "id": "test_seg_002",
+      "type": "polygon",
+      "classId": "object",
+      "className": "object",
+      "points": [
+        {
+          "x": 400.0,
+          "y": 150.0,
+          "isHighlighted": false,
+          "isSelected": false
+        },
+        {
+          "x": 500.0,
+          "y": 150.0,
+          "isHighlighted": false,
+          "isSelected": false
+        },
+        {
+          "x": 500.0,
+          "y": 300.0,
+          "isHighlighted": false,
+          "isSelected": false
+        },
+        {
+          "x": 400.0,
+          "y": 300.0,
+          "isHighlighted": false,
+          "isSelected": false
+        }
+      ],
+      "isClosed": true,
+      "metadata": {
+        "confidence": 0.85,
+        "predicted_iou": 0.85,
+        "is_separated": true,
+        "segment_index": 2,
+        "mask_area": 400,
+        "circularity": 0.7
+      }
+    }
+  ],
+  "marks": [],
+  "imageWidth": 640,
+  "imageHeight": 480,
+  "processing_times": {
+    "total_duration_ms": 45.5,
+    "inference_ms": 45.5,
+    "post_processing_ms": 0.0
+  },
+  "total_detections": 1
+}

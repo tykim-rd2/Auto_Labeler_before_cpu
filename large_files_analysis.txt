@@ -1,0 +1,71 @@
+# Large Files Analysis (>1MB) - Auto Labeler Project
+# Generated on 2025-07-23
+
+## 🔴 CRITICAL TO EXCLUDE (Should be in .gitignore)
+
+### AI Model Weights & Checkpoints (1.5GB+)
+- sam2.1_hiera_large.pt (857MB) - SAM2 model checkpoint [ESSENTIAL - but too large for git]
+- yoloe11l-pf-seg.pt (54MB) - YOLO-E model weights [ESSENTIAL - but too large for git]
+
+### Git Pack Files (700MB+)
+- pack-1db53ef8f7b800dab006fca980a60188e1c747b0.pack (529MB) [GIT INTERNAL]
+- pack-850f76e30807e8c1f6c265dc3e5c784abcfc6a1a.pack (161MB) [GIT INTERNAL]
+
+### Cache Files (Multiple instances, ~50MB total)
+- cache/images/*.jpg (1-3MB each) - Image cache files [TEMPORARY - safe to exclude]
+
+### Node Modules (100MB+)
+- node_modules/@anthropic-ai/claude-code/* - Claude Code dependencies [REGENERABLE]
+
+### Log Files
+- src/logs/2025-07-22_app.log (1.2MB) - Application logs [TEMPORARY - safe to exclude]
+
+## 🟡 REVIEW NEEDED (Potentially essential)
+
+### Sample Data & Examples (20MB+)
+- mobileclip_blt.ts (572MB) - Unclear purpose, very large [REVIEW NEEDED]
+- sav_dataset/example/sav_000001.mp4 (5.5MB) - SAM2 example video [EXAMPLE DATA]
+- frame_01028.png (1.7MB) - SAM2 example image [EXAMPLE DATA]
+
+### Documentation & Notebooks (25MB+)
+- video_predictor_example.ipynb (9.7MB) - SAM2 tutorial [DOCUMENTATION]
+- image_predictor_example.ipynb (8.8MB) - SAM2 tutorial [DOCUMENTATION]
+- automatic_mask_generator_example.ipynb (7.5MB) - SAM2 tutorial [DOCUMENTATION]
+- Interacting_with_CLIP.ipynb (3.5MB) - CLIP tutorial [DOCUMENTATION]
+
+### Third-party Assets (10MB+)
+- clip-merges.txt (3.1MB) - CLIP vocabulary file [THIRD-PARTY DATA]
+- clip-vocab.json (1.2MB) - CLIP vocabulary file [THIRD-PARTY DATA]
+- bpe_simple_vocab_16e6.txt.gz (1.3MB) - CLIP vocabulary [THIRD-PARTY DATA]
+- examples.png files (1-3MB each) - Documentation images [DOCUMENTATION]
+
+## 🟢 KEEP (Essential for functionality)
+
+### Model Configuration & Code
+- All Python source files
+- Configuration files
+- Schemas and API definitions
+- Build scripts
+
+## Summary by Category:
+
+EXCLUDE (add to .gitignore):
+- Model weights: 911MB
+- Cache files: ~50MB  
+- Node modules: ~100MB
+- Log files: ~2MB
+- Git packs: Already handled by git
+Total excludable: ~1GB+
+
+REVIEW:
+- Example data: ~20MB
+- Documentation: ~25MB
+- Third-party data: ~10MB
+Total to review: ~55MB
+
+RECOMMENDATIONS:
+1. Add model weights to Git LFS or external storage
+2. Document model download/setup process
+3. Clean up cache directory
+4. Consider if example data is needed in repo
+5. Evaluate if all third-party files are necessary

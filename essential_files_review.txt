@@ -1,0 +1,104 @@
+# Essential Files Review - Auto Labeler Project
+
+## 🔴 CRITICAL - DO NOT DELETE
+
+### Model Weights (Move to external storage/Git LFS)
+- src/models/sam2/checkpoints/sam2.1_hiera_large.pt (857MB)
+  ✅ Essential: SAM2 model checkpoint required for inference
+  📍 Action: Move to Git LFS or document download process
+
+- src/models/UNPAVED_BASE_WEIGHT/yoloe11l-pf-seg.pt (54MB)
+  ✅ Essential: Custom YOLO-E model weights for segmentation
+  📍 Action: Move to Git LFS or document download process
+
+## 🟡 REVIEW NEEDED
+
+### Large Mysterious File
+- mobileclip_blt.ts (572MB)
+  ❓ Purpose unclear, extremely large TypeScript file
+  📍 Action: Investigate purpose or remove
+
+### Documentation & Examples
+- src/models/sam2/notebooks/*.ipynb (25MB total)
+  ✅ Useful: SAM2 usage examples and tutorials
+  📍 Action: Keep essential ones, consider moving others to docs/
+
+- src/models/sam2/sav_dataset/example/sav_000001.mp4 (5.5MB)
+  ⚠️  Example: Video dataset sample
+  📍 Action: Consider if needed for testing/docs
+
+### Third-party Assets
+- src/models/yoloe/third_party/CLIP/* (10MB)
+  ⚠️  Third-party: CLIP model vocabulary and examples
+  📍 Action: Review if all files are needed
+
+## 🟢 SAFE TO EXCLUDE
+
+### Temporary/Cache Files
+- cache/images/*.jpg (50MB total)
+  🗑️  Temporary: Image cache, regenerated automatically
+  📍 Action: Exclude from git, clean regularly
+
+- src/logs/*.log (1.2MB)
+  🗑️  Temporary: Application logs, regenerated
+  📍 Action: Exclude from git
+
+### Dependencies
+- node_modules/ (100MB)
+  🗑️  Regenerable: Node.js dependencies
+  📍 Action: Exclude from git, use npm install
+
+## 📋 RECOMMENDATIONS
+
+### High Priority (Immediate)
+1. Move model weights to Git LFS
+2. Remove/investigate mobileclip_blt.ts
+3. Clean cache and logs
+4. Apply optimized .gitignore
+
+### Medium Priority (Review)
+1. Evaluate third-party assets necessity
+2. Choose essential documentation notebooks
+3. Consider example data requirements
+
+### Low Priority (Maintenance)
+1. Regular cache cleanup
+2. Log rotation setup
+3. Document model setup process
+
+## 🎯 MODEL WEIGHT HANDLING OPTIONS
+
+### Option 1: Git LFS (Recommended)
+```bash
+git lfs track "*.pt"
+git lfs track "*.pth"
+git add .gitattributes
+```
+
+### Option 2: External Storage + Download Script
+```bash
+# Create model_setup.sh
+#!/bin/bash
+wget -O src/models/sam2/checkpoints/sam2.1_hiera_large.pt "MODEL_URL"
+wget -O src/models/UNPAVED_BASE_WEIGHT/yoloe11l-pf-seg.pt "MODEL_URL"
+```
+
+### Option 3: Docker Build Process
+```dockerfile
+# Download models during Docker build
+RUN wget MODEL_URL -O /app/models/sam2.1_hiera_large.pt
+```
+
+## ✅ FINAL CHECKLIST
+
+Before cleanup:
+- [ ] Backup current repository state
+- [ ] Document model download process
+- [ ] Verify essential file list
+- [ ] Test model loading after cleanup
+
+After cleanup:
+- [ ] Verify API functionality
+- [ ] Test model inference
+- [ ] Update README with setup instructions
+- [ ] Set up Git LFS if chosen
