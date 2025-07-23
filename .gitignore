@@ -127,3 +127,5 @@ src/models/EdgeTAM
 
 #ipynb
 *.ipynb
+
+mobileclip_blt.ts
