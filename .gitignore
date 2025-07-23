@@ -118,3 +118,12 @@ src/models/EdgeTAM
 
 #annotation
 *.json
+
+#claude code
+*./node_modules
+
+#cache
+*./cache
+
+#ipynb
+*.ipynb
