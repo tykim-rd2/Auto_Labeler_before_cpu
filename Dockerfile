@@ -46,9 +46,9 @@ WORKDIR /app/src/models/sam2
 RUN pip install --no-cache-dir -e .
 WORKDIR /app
 
-# 9. requirements_v0.02.txt 복사 및 설치
-COPY requirements_v0.02.txt .
-RUN pip install --no-cache-dir -r requirements_v0.02.txt
+# 9. requirements.txt 복사 및 설치
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
 # 10. ultralytics 설치
 RUN pip install ultralytics
