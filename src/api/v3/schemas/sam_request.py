@@ -36,7 +36,7 @@ class SAMRequest(BaseModel):
     points: Optional[List[Point]] = Field(None, description="클릭 포인트 프롬프트 목록")
     boxes: Optional[List[Box]] = Field(None, description="바운딩 박스 프롬프트 목록")
     min_mask_area_percentage: float = Field(
-        default=5.0,
+        default=0.05,
         description="최소 마스크 면적 비율 (이미지 면적 대비 %)",
         ge=0.0,
         le=100.0

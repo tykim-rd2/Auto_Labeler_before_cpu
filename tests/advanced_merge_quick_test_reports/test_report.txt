@@ -1,0 +1,91 @@
+================================================================================
+ADVANCED MERGE API TEST RESULTS REPORT
+================================================================================
+Generated: 2025-08-26 17:53:22
+Total Tests: 5
+
+TEST SUMMARY
+--------------------------------------------------------------------------------
+Test Name                      Status     Shapes     Time(ms)        Notes          
+--------------------------------------------------------------------------------
+test2_outside_existing         ❌ FAIL     0          59.47           No detection   
+test3_pure_inference           ❌ FAIL     0          53.89           No detection   
+test1_inside_existing          ❌ FAIL     0          0.00            No detection   
+test5_boundary_sharing         ❌ FAIL     132        126.39          132 detects    
+test4_mixed_points             ❌ FAIL     24389      2283.46         24389 detects  
+
+DETAILED ANALYSIS
+--------------------------------------------------------------------------------
+
+📊 test2_outside_existing
+  ========================================
+  ⏱️  Processing Times:
+     - total_duration_ms: 59.47ms
+     - inference_ms: 59.47ms
+     - post_processing_ms: 0.00ms
+
+📊 test3_pure_inference
+  ========================================
+  ⏱️  Processing Times:
+     - total_duration_ms: 53.89ms
+     - inference_ms: 53.89ms
+     - post_processing_ms: 0.00ms
+
+📊 test1_inside_existing
+  ========================================
+  ⏱️  Processing Times:
+     - total_duration_ms: 0.00ms
+     - inference_ms: 0.00ms
+     - post_processing_ms: 0.00ms
+
+📊 test5_boundary_sharing
+  ========================================
+  ⏱️  Processing Times:
+     - total_duration_ms: 126.39ms
+     - inference_ms: 126.39ms
+     - post_processing_ms: 0.00ms
+  🔷 Shapes (132 total):
+     Shape 1:
+       - Class: boundary_object
+       - Confidence: 0.000
+       - Points: 7 vertices
+       - Source: unknown
+     Shape 2:
+       - Class: boundary_object
+       - Confidence: 0.000
+       - Points: 6 vertices
+       - Source: unknown
+     Shape 3:
+       - Class: boundary_object
+       - Confidence: 0.000
+       - Points: 6 vertices
+       - Source: unknown
+     ... and 129 more shapes
+
+📊 test4_mixed_points
+  ========================================
+  ⏱️  Processing Times:
+     - total_duration_ms: 2283.46ms
+     - inference_ms: 2283.46ms
+     - post_processing_ms: 0.00ms
+  🔷 Shapes (24389 total):
+     Shape 1:
+       - Class: mixed_object
+       - Confidence: 0.000
+       - Points: 6 vertices
+       - Source: unknown
+     Shape 2:
+       - Class: mixed_object
+       - Confidence: 0.000
+       - Points: 6 vertices
+       - Source: unknown
+     Shape 3:
+       - Class: mixed_object
+       - Confidence: 0.000
+       - Points: 6 vertices
+       - Source: unknown
+     ... and 24386 more shapes
+
+================================================================================
+END OF REPORT
+================================================================================

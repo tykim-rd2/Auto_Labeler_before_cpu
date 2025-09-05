@@ -46,14 +46,27 @@
 
 
 #local test yolo
+# curl -X POST -H "Content-Type: application/json" -d '{
+# 	"imageId": "image-0",
+# 	"imageUrl": "http://172.16.62.65:3000/api/proxy?url=https%3A%2F%2Fmtruk-main-bucket.s3.us-east-2.amazonaws.com%2Fdatasets%2Forchard_test_250530%2Fframe00832.jpg%3FX-Amz-Algorithm%3DAWS4-HMAC-SHA256%26X-Amz-Content-Sha256%3DUNSIGNED-PAYLOAD%26X-Amz-Credential%3DAKIA6JQ445PYBN7OLFWO%252F20250722%252Fus-east-2%252Fs3%252Faws4_request%26X-Amz-Date%3D20250722T054301Z%26X-Amz-Expires%3D87000%26X-Amz-Signature%3Df6288fb7be77f6d91582d0b6f63143951aba72acb812751c96952c268a6916e9%26X-Amz-SignedHeaders%3Dhost%26x-amz-checksum-mode%3DENABLED%26x-id%3DGetObject",
+# 	"classes" : ["tree"],
+# 	"shapes": [],
+# 	"marks": [],
+# 	"points": [[200,200],[500,500], [700, 700]],
+# 	"imageWidth": 640,
+# 	"imageHeight": 480
+#   }' http://172.16.62.23:8000/api/v3/sam/inference/
+
 curl -X POST -H "Content-Type: application/json" -d '{
 	"imageId": "image-0",
 	"imageUrl": "http://172.16.62.65:3000/api/proxy?url=https%3A%2F%2Fmtruk-main-bucket.s3.us-east-2.amazonaws.com%2Fdatasets%2Forchard_test_250530%2Fframe00832.jpg%3FX-Amz-Algorithm%3DAWS4-HMAC-SHA256%26X-Amz-Content-Sha256%3DUNSIGNED-PAYLOAD%26X-Amz-Credential%3DAKIA6JQ445PYBN7OLFWO%252F20250722%252Fus-east-2%252Fs3%252Faws4_request%26X-Amz-Date%3D20250722T054301Z%26X-Amz-Expires%3D87000%26X-Amz-Signature%3Df6288fb7be77f6d91582d0b6f63143951aba72acb812751c96952c268a6916e9%26X-Amz-SignedHeaders%3Dhost%26x-amz-checksum-mode%3DENABLED%26x-id%3DGetObject",
-	"classes" : ["tree"],
+	"classes" : ["object"],
 	"shapes": [],
 	"marks": [],
-	"points": [[200,200],[500,500], [700, 700]],
+	"points": [[10, 10]],
 	"imageWidth": 640,
 	"imageHeight": 480
   }' http://172.16.62.23:8000/api/v3/sam/inference/
+
+
 

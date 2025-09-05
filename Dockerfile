@@ -7,6 +7,7 @@ WORKDIR /app
 # 3. 시스템 패키지 설치
 RUN apt-get update && apt-get install -y --no-install-recommends \
     git \
+    wget \
     libgl1-mesa-glx \
     libglib2.0-0 \
     build-essential \
@@ -57,9 +58,15 @@ ENV YOLO_CONFIG_DIR=/app/ultralytics_config
 # 11. SAM2 모델 가중치와 설정 파일 준비
 RUN mkdir -p /app/src/models/sam2/checkpoints /app/src/models/sam2/sam2/configs/sam2.1
 COPY src/models/sam2/sam2/configs/sam2.1/sam2.1_hiera_l.yaml /app/src/models/sam2/sam2/configs/sam2.1/
-COPY src/models/sam2/checkpoints/sam2.1_hiera_large.pt /app/src/models/sam2/checkpoints/
+#COPY src/models/sam2/checkpoints/sam2.1_hiera_large.pt /app/src/models/sam2/checkpoints/
+COPY src/models/sam2/checkpoints/ /app/src/models/sam2/checkpoints/
+WORKDIR /app/src/models/sam2/checkpoints/
+#sh download_ckpts.sh
+RUN sh download_ckpts.sh
+
 
 # 12. 환경 변수 설정
+WORKDIR /app
 ENV PYTHONPATH=/app:/app/src/models/sam2
 ENV CUDA_VISIBLE_DEVICES=0
 

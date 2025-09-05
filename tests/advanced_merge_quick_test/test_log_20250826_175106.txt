@@ -1,0 +1,31 @@
+Test Execution Log - 2025. 08. 26. (화) 17:51:06 KST
+=====================================================================
+[0;34m🔄 Executing: Test 1: Inside Existing Polygon[0m
+[0;31m❌ Test 1: Inside Existing Polygon - FAILED (8ms)[0m
+[0;34m🔄 Executing: Test 2: Outside Existing Polygon[0m
+[0;31m❌ Test 2: Outside Existing Polygon - FAILED (64ms)[0m
+[0;34m🔄 Executing: Test 3: Pure Inference (No Existing Shapes)[0m
+[0;31m❌ Test 3: Pure Inference (No Existing Shapes) - FAILED (59ms)[0m
+[0;34m🔄 Executing: Test 4: Mixed Points Case[0m
+[0;31m❌ Test 4: Mixed Points Case - FAILED (3645ms)[0m
+[0;34m🔄 Executing: Test 5: Boundary Sharing Test[0m
+[0;31m❌ Test 5: Boundary Sharing Test - FAILED (153ms)[0m
+======================================================================
+                         TEST EXECUTION SUMMARY
+======================================================================
+Total Tests: 5
+[0;32mPassed: 0[0m
+[0;31mFailed: 5[0m
+Success Rate: 0%
+======================================================================
+[0;34m📊 Analyzing test results...[0m
+[0;34m📝 Generating comprehensive report and visualization...[0m
+[0;32m✅ Report generated successfully![0m
+   📁 Reports available in: advanced_merge_quick_test_reports/
+======================================================================
+                        TEST SUITE COMPLETED
+======================================================================
+Results saved in: advanced_merge_quick_test/
+Log file: advanced_merge_quick_test/test_log_20250826_175106.txt
+Timestamp: 2025. 08. 26. (화) 17:51:14 KST
+======================================================================

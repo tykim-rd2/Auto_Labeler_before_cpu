@@ -72,7 +72,18 @@ def load_sam2_model():
 def load_yolo_model():
     """YOLO 모델 로딩 및 검증"""
     try:
-        model_path = "/app/src/models/UNPAVED_BASE_WEIGHT/yoloe11l-pf-seg.pt"
+        model_path = "/app/src/models/UNPAVED_BASE_WEIGHT/drivable_yoloe11l-pf-seg_7cls.pt"
+        """
+        classes info
+        names:
+            0: background
+            1: person
+            2: drivable_unpaved
+            3: drivable_paved
+            4: tree
+            5: obstacle
+            6: dummy
+        """
         model = YOLOE(model_path)
         
         # 모델 검증

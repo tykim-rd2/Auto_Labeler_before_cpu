@@ -165,7 +165,7 @@ def convert_inference_to_shapes(
                     
                     # 좌표 클리핑
                     x = max(0, min(x, image_width))
-                    y = max(0, min(y, image_hedht))
+                    y = max(0, min(y, image_height))
                     
                     points.append({
                         "x": x,
@@ -208,8 +208,9 @@ def _perform_inference(request_data: LabelingRequest, model: Any) -> Dict[str, A
     start_time = time.time()
 
     try:
-        # 모델 클래스 설정
-        model.set_classes(request_data.classes, model.get_text_pe(request_data.classes))
+        # 모델 클래스 설정 - 동적 클래스 변경 비활성화 (텐서 형태 불일치 방지)
+        # model.set_classes(request_data.classes, model.get_text_pe(request_data.classes))
+        logger.warning("Dynamic class setting disabled due to tensor shape mismatch. Using original model classes.")
         
         request_time = time.time()
         
@@ -240,7 +241,7 @@ def _perform_inference(request_data: LabelingRequest, model: Any) -> Dict[str, A
         results = model.predict(
             img_rgb,
             imgsz=640,
-            conf=0.25,  
+            conf=0.5,  
             iou=0.5,   
             device="cpu",
             verbose=True, 

@@ -8,9 +8,9 @@ services:
     working_dir: /app
     volumes:
       - /DATA/:/DATA/
-      - /home/tykim/project/Auto_Labeler/:/app
-      - /home/tykim/project/Auto_Labeler/src/models/sam2/checkpoints:/app/src/models/sam2/checkpoints
-      - /home/tykim/project/Auto_Labeler/src/models/sam2/sam2/configs:/app/src/models/sam2/sam2/configs
+      - /home/ailab/workspace/tykim/project/Auto_Labeler/:/app
+      - /home/ailab/workspace/tykim/project/Auto_Labeler/src/models/sam2/checkpoints:/app/src/models/sam2/checkpoints
+      - /home/ailab/workspace/tykim/project/Auto_Labeler/src/models/sam2/sam2/configs:/app/src/models/sam2/sam2/configs
       - ./cache:/app/cache  # 이미지 캐시 영구 보존
     environment:
       - PYTHONPATH=/app

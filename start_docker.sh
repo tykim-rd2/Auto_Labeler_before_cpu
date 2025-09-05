@@ -107,7 +107,6 @@ docker run -it -d --ipc=host \
   --gpus all \
   -p 8000:8000 \
   -w /app \
-  -v /DATA/:/DATA/ \
   -v /home/ailab/workspace/tykim/project/Auto_Labeler/:/app \
   -v /home/ailab/workspace/tykim/project/Auto_Labeler/src/models/sam2/checkpoints:/app/src/models/sam2/checkpoints \
   -v /home/ailab/workspace/tykim/project/Auto_Labeler/src/models/sam2/sam2/configs:/app/src/models/sam2/sam2/configs \

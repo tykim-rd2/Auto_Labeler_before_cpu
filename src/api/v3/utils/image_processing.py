@@ -9,6 +9,7 @@ from PIL import Image
 from fastapi import HTTPException
 from src.utils.image_cache import image_cache
 import logging
+from urllib import parse
 
 logger = logging.getLogger(__name__)
 
