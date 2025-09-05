@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from contextlib import asynccontextmanager
 from src.api.v2.endpoints import sample, inference
-from src.api.v3.endpoints import sam2_inference
+# from src.api.v3.endpoints import sam2_inference  # SAM2 비활성화
 from src.model_loader import load_model, unload_model
 from src.core.logging_config import setup_logging
 import os
@@ -35,12 +35,14 @@ async def lifespan(app: FastAPI):
     except Exception as e:
         logger.warning(f"Failed to load YOLO model: {e}")
     
-    try:
-        logger.info("Attempting to load SAM2 model...")
-        load_model("sam2")  # SAM2 모델 로드  
-        logger.info("SAM2 model loaded successfully")
-    except Exception as e:
-        logger.warning(f"Failed to load SAM2 model: {e}")
+    # SAM2 모델 로딩 비활성화
+    # try:
+    #     logger.info("Attempting to load SAM2 model...")
+    #     load_model("sam2")  # SAM2 모델 로드  
+    #     logger.info("SAM2 model loaded successfully")
+    # except Exception as e:
+    #     logger.warning(f"Failed to load SAM2 model: {e}")
+    logger.info("SAM2 model loading disabled")
     
     # 추론 워커 시작
     logger.info("Starting inference worker...")
@@ -77,8 +79,8 @@ app = FastAPI(
 app.include_router(sample.router, prefix="/api/v2", tags=["sample"])
 app.include_router(inference.router, prefix="/api/v2", tags=["inference"])
 
-# v3 라우터
-app.include_router(sam2_inference.router, prefix="/api/v3", tags=["sam2"])
+# v3 라우터 (SAM2 비활성화)
+# app.include_router(sam2_inference.router, prefix="/api/v3", tags=["sam2"])
 
 @app.get("/")
 def read_root():
@@ -111,13 +113,14 @@ def health_check():
     except:
         pass
     
-    # SAM2 모델 체크
-    try:
-        from src.model_loader import get_model
-        sam2_model = get_model("sam2")
-        status["services"]["sam2_model_available"] = sam2_model is not None
-    except:
-        pass
+    # SAM2 모델 체크 (비활성화)
+    # try:
+    #     from src.model_loader import get_model
+    #     sam2_model = get_model("sam2")
+    #     status["services"]["sam2_model_available"] = sam2_model is not None
+    # except:
+    #     pass
+    status["services"]["sam2_model_available"] = False  # SAM2 비활성화됨
     
     # 모델 파일 존재 여부
     yolo_path = os.path.exists("UNPAVED_BASE_WEIGHT")

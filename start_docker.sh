@@ -104,12 +104,11 @@ echo "Starting Auto Labeler API v0.03..."
 
 docker run -it -d --ipc=host \
   --name auto_labeler_v3 \
-  --gpus all \
   -p 8000:8000 \
   -w /app \
-  -v /home/ailab/workspace/tykim/project/Auto_Labeler/:/app \
-  -v /home/ailab/workspace/tykim/project/Auto_Labeler/src/models/sam2/checkpoints:/app/src/models/sam2/checkpoints \
-  -v /home/ailab/workspace/tykim/project/Auto_Labeler/src/models/sam2/sam2/configs:/app/src/models/sam2/sam2/configs \
+  -v /home/ubuntu/workspace/Auto_Labeler/:/app \
+  -v /home/ubuntu/workspace/Auto_Labeler/src/models/sam2/checkpoints:/app/src/models/sam2/checkpoints \
+  -v /home/ubuntu/workspace/Auto_Labeler/src/models/sam2/sam2/configs:/app/src/models/sam2/sam2/configs \
   -v $(pwd)/cache:/app/cache \
   -e PYTHONPATH=/app \
   -e PYTHONUNBUFFERED=1 \
@@ -121,8 +120,8 @@ docker run -it -d --ipc=host \
   -e CACHE_CLEANUP_THRESHOLD=0.8 \
   -e DOWNLOAD_TIMEOUT=60 \
   -e CACHE_ENABLED=true \
-  -e API_VERSION=v0.03 \
-  tykimdocker/auto_labeler_api:gpu-v0.01 \
+  -e API_VERSION=v0.032 \
+  tykimdocker/auto_label_api:cpu-v0.01 \
   sh -c "
     echo 'Running import diagnostics...'
     cd /app && python diagnose_imports.py

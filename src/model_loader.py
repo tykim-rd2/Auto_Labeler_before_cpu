@@ -4,8 +4,9 @@ import torch
 import os
 import cv2
 import numpy as np
-from src.models.sam2.sam2.build_sam import build_sam2
-from src.models.sam2.sam2.sam2_image_predictor import SAM2ImagePredictor
+# SAM2 import 비활성화
+# from src.models.sam2.sam2.build_sam import build_sam2
+# from src.models.sam2.sam2.sam2_image_predictor import SAM2ImagePredictor
 
 models = {}
 model_info = {"name": "default_model"}

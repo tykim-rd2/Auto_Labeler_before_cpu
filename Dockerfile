@@ -1,8 +1,8 @@
 # 1. CUDA 지원을 위한 베이스 이미지 선택
-FROM pytorch/pytorch:2.1.0-cuda11.8-cudnn8-runtime
-
+#FROM pytorch/pytorch:2.1.0-cuda11.8-cudnn8-runtime
+FROM 
 # 2. 작업 디렉토리 설정
-WORKDIR /app
+WORKDIR auto_labeling-api:cpu-latest
 
 # 3. 시스템 패키지 설치
 RUN apt-get update && apt-get install -y --no-install-recommends \
